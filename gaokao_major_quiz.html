@@ -1,0 +1,3790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>专业倾向测评</title>
+  <style>
+    :root {
+      --bg1: #ffffff;
+      --bg2: #ffffff;
+      --paper: #ffffff;
+      --card: #fafafa;
+      --ink: #080c18;
+      --muted: #485568;
+      --line: #eceff3;
+      --teal: #111827;
+      --teal-deep: #080c18;
+      --gold: #6b7280;
+      --shadow: none;
+      --radius: 18px;
+      --font: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      min-height: 100vh;
+      background: #ffffff;
+    }
+
+    .app {
+      width: min(1120px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 46px 0 72px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel,
+    .result,
+      .note {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 18px;
+    }
+
+    .hero {
+      padding: 0 0 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    .hero h1 {
+      margin-top: 10px;
+      max-width: 100%;
+      display: block;
+      line-height: 0.96;
+      letter-spacing: 0;
+    }
+
+    .hero-brand {
+      display: none;
+    }
+
+    .hero-title-main {
+      display: block;
+      max-width: 980px;
+      font-size: clamp(48px, 10.5vw, 116px);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      margin-top: 26px;
+      max-width: 860px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: clamp(20px, 2.5vw, 30px);
+      font-weight: 500;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .app.result-mode .hero {
+      display: none;
+    }
+
+    .app.result-mode .stack {
+      margin-top: 0;
+    }
+
+    .app.result-mode .quiz-note {
+      display: none;
+    }
+
+    .panel,
+    .result,
+    .note {
+      padding: 22px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress-meta {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #modeText {
+      display: none;
+    }
+
+    #modeText.multi {
+      background: rgba(168, 101, 45, 0.08);
+      color: #8a4b05;
+    }
+
+    .progress-track {
+      margin-top: 10px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f0f2f5;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      background: #111827;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-tag {
+      display: none;
+    }
+
+    .question-title {
+      margin-top: 22px;
+      font-size: clamp(28px, 4.8vw, 42px);
+      line-height: 1.28;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+
+    .question-desc {
+      display: none;
+    }
+
+    .scale-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(5, 72px);
+      gap: 10px;
+      align-items: end;
+      padding: 16px 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .scale-head span {
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .scale-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) repeat(5, 72px);
+      gap: 10px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .scale-question {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      min-width: 0;
+    }
+
+    .scale-number {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.7;
+    }
+
+    .scale-text {
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.7;
+    }
+
+    .scale-cell {
+      display: grid;
+      place-items: center;
+    }
+
+    .scale-options-mobile {
+      display: none;
+    }
+
+    .scale-radio {
+      width: 30px;
+      min-width: 30px;
+      max-width: 30px;
+      height: 30px;
+      min-height: 30px;
+      max-height: 30px;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      flex: 0 0 30px;
+      border-radius: 50%;
+      border: 1.5px solid #c9d0da;
+      background: #ffffff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: 0.15s ease;
+      line-height: 0;
+    }
+
+    .scale-radio:hover {
+      border-color: #111827;
+    }
+
+    .scale-radio.selected {
+      border-color: #111827;
+      background: #111827;
+    }
+
+    .scale-radio.selected::after {
+      content: none;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .option {
+      width: 100%;
+      padding: 18px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      transition: 0.2s ease;
+    }
+
+    .option:hover {
+      transform: translateY(-1px);
+      border-color: #111827;
+      box-shadow: none;
+    }
+
+    .option.selected {
+      border-color: #111827;
+      background: #f6f7f9;
+    }
+
+    .option-title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .option-sub {
+      display: none;
+    }
+
+    .mark {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d7dce3;
+      background: #ffffff;
+      color: transparent;
+      font-weight: 900;
+    }
+
+    .option.selected .mark {
+      background: #111827;
+      border-color: #111827;
+      color: white;
+    }
+
+    .option.multi .mark {
+      border-radius: 10px;
+    }
+
+    .tip {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      padding: 13px 18px;
+      border-radius: 12px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #111827;
+      color: white;
+      box-shadow: none;
+    }
+
+    .secondary {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .result {
+      display: none;
+    }
+
+    .result.active {
+      display: block;
+    }
+
+    .result-brief {
+      max-width: none;
+      padding-bottom: 8px;
+    }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) 300px;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .kicker {
+      display: inline-flex;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .result-title {
+      margin-top: 14px;
+      font-size: clamp(36px, 6vw, 64px);
+      line-height: 1.12;
+      letter-spacing: 0;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .result-meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .result-share-line {
+      margin-top: 18px;
+      color: var(--ink);
+      font-size: clamp(19px, 2.3vw, 25px);
+      font-weight: 600;
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+
+    .result-title-line {
+      display: block;
+    }
+
+    .result-title.is-long {
+      font-size: clamp(28px, 4.4vw, 40px);
+      line-height: 1.12;
+    }
+
+    .result-title.is-xlong {
+      font-size: clamp(25px, 3.9vw, 34px);
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .result-summary {
+      margin-top: 14px;
+      color: #1f2937;
+      line-height: 1.85;
+      font-size: clamp(18px, 2.1vw, 23px);
+      font-weight: 500;
+      max-width: none;
+    }
+
+    .result-badges {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+      max-width: 920px;
+    }
+
+    .result-badge {
+      display: block;
+      min-height: 108px;
+      padding: 18px 18px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      color: var(--ink);
+    }
+
+    .result-badge span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f2f6f5;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .result-badge strong {
+      display: block;
+      margin-top: 12px;
+      font-size: clamp(24px, 2.9vw, 31px);
+      line-height: 1.2;
+      font-weight: 900;
+    }
+
+    .result-modules {
+      display: grid;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .result-module {
+      padding: 0;
+      border-top: 0;
+    }
+
+    .result-module-feature {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fcfcfd 0%, #ffffff 100%);
+    }
+
+    .result-module-soft {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fbfcfd;
+    }
+
+    .result-module-note {
+      padding: 22px 26px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+    }
+
+    .module-kicker {
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #111827;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .course-cta {
+      margin-top: 2px;
+    }
+
+    .course-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .course-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .course-link:hover {
+      border-color: #111827;
+      background: #f7f8fa;
+    }
+
+    .course-empty {
+      display: none;
+    }
+
+    .type-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 24px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .type-unit {
+      padding: 18px 0;
+    }
+
+    .type-unit + .type-unit {
+      padding-left: 22px;
+      border-left: 1px solid var(--line);
+    }
+
+    .type-unit span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .type-unit strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--ink);
+      font-size: clamp(21px, 2.8vw, 30px);
+      line-height: 1.2;
+    }
+
+    .type-unit p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .report-section {
+      padding: 30px 0 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .type-strip + .report-section {
+      border-top: 0;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .report-column {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-content: start;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+      height: 100%;
+    }
+
+    .report-column + .report-column {
+      border-left: 0;
+    }
+
+    .result-copy,
+    .report-column p {
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.78;
+      font-size: 16px;
+    }
+
+    .result-copy-group {
+      display: grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .result-copy-group p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.82;
+      font-size: 16px;
+    }
+
+    .report-column .tag-row {
+      align-self: end;
+      margin-top: 18px;
+    }
+
+    .result-label {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .report-list {
+      display: grid;
+      gap: 0;
+      margin-top: 16px;
+    }
+
+    .report-item {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .report-item:first-child {
+      padding-top: 0;
+    }
+
+    .report-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .report-item p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .major-path {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+      align-items: stretch;
+    }
+
+    .direction-card {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+      align-items: start;
+    }
+
+    .direction-card.is-primary {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      grid-template-areas:
+        "main strengths"
+        "main majors";
+      gap: 14px 20px;
+    }
+
+    .direction-card.is-secondary {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .direction-main {
+      grid-area: main;
+      min-width: 0;
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .direction-card-head {
+      display: grid;
+      align-content: start;
+      min-height: 0;
+    }
+
+    .direction-rank {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      min-height: 32px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f4f6f8;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .direction-card h4 {
+      margin-top: 10px;
+      color: var(--ink);
+      font-size: clamp(24px, 3vw, 30px);
+      line-height: 1.18;
+    }
+
+    .direction-subject {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .direction-copy {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.82;
+      margin: 0;
+    }
+
+    .direction-block {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfcfd;
+    }
+
+    .direction-copy-wrap {
+      min-width: 0;
+      padding-top: 2px;
+    }
+
+    .direction-card.is-primary .direction-block-strengths,
+    .direction-card.is-primary .direction-block-majors {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 132px;
+      height: 100%;
+    }
+
+    .direction-block-strengths {
+      grid-area: strengths;
+    }
+
+    .direction-block-majors {
+      grid-area: majors;
+    }
+
+    .direction-block-label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .direction-card.is-primary .direction-block .tag-row,
+    .direction-card.is-primary .direction-block .major-tags {
+      margin-top: auto;
+      padding-top: 14px;
+    }
+
+    .direction-card.is-secondary .direction-copy {
+      font-size: 14px;
+      line-height: 1.76;
+    }
+
+    .direction-card.is-secondary .direction-main,
+    .direction-card.is-secondary .direction-block-strengths,
+    .direction-card.is-secondary .direction-block-majors {
+      grid-area: auto;
+    }
+
+    .direction-card.is-secondary .direction-block .tag-row,
+    .direction-card.is-secondary .direction-block .major-tags {
+      margin-top: 14px;
+      padding-top: 0;
+    }
+
+    .major-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .major-tag {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #f7f8fa;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .direction-course-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-note-copy {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .quiz-disclaimer {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .quiz-note {
+      padding: 16px 20px;
+      background: #ffffff;
+    }
+
+    .quiz-note .small {
+      margin-top: 0;
+    }
+
+    .learning-line {
+      padding-bottom: 0;
+    }
+
+    .result-actions {
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .share-line {
+      margin-top: 16px;
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f7efe3;
+      border: 1px solid #e6d4bb;
+      color: #8a4b05;
+      font-weight: 800;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .career-title-card {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid #e3d4bd;
+      background: #fbf7ef;
+      box-shadow: none;
+    }
+
+    .career-title-card span {
+      color: #8a4b05;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .career-title-card.single .career-title-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .career-title-card strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--teal-deep);
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.12;
+      letter-spacing: 0;
+    }
+
+    .career-title-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .career-title-item {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+    }
+
+    .career-title-item small {
+      display: block;
+      color: #8a4b05;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .career-title-item strong {
+      margin-top: 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.16;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .career-title-item strong.is-long {
+      font-size: clamp(20px, 2.6vw, 26px);
+    }
+
+    .career-title-item strong.is-xlong {
+      font-size: clamp(18px, 2.3vw, 22px);
+      line-height: 1.2;
+    }
+
+    .career-title-item p {
+      margin-top: 8px;
+    }
+
+    .career-title-card p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .art {
+      min-height: 270px;
+      border-radius: 18px;
+      border: 1px solid #d8e2dd;
+      background: #f4f2ea;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      margin-top: 22px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stat {
+      padding: 18px 0;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    .stat + .stat {
+      padding-left: 22px;
+      border-left: 1px solid var(--line);
+    }
+
+    .stat h3 {
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stat-note {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #eef5f2;
+      border: 1px solid #d6e7e0;
+      color: var(--teal-deep);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 10px;
+      color: var(--teal-deep);
+      font-size: 30px;
+    }
+
+    .stat p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .section-head {
+      margin-top: 30px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-head .section-title {
+      margin: 0;
+    }
+
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #eef5f2;
+      border: 1px solid #d6e7e0;
+      color: var(--teal-deep);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .section-title {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 22px;
+    }
+
+    .cosmos-spotlight {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid #d6e7e0;
+      background: #f3f8f5;
+      box-shadow: none;
+    }
+
+    .cosmos-spotlight strong {
+      display: block;
+      color: var(--teal-deep);
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.12;
+      letter-spacing: 0;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .cosmos-spotlight strong.is-long {
+      font-size: clamp(24px, 3.4vw, 32px);
+    }
+
+    .cosmos-spotlight strong.is-xlong {
+      font-size: clamp(21px, 3vw, 28px);
+      line-height: 1.16;
+    }
+
+    .cosmos-spotlight p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .chips,
+    .majors,
+    .dimensions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .majors {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 24px;
+      margin-top: 14px;
+    }
+
+    .chip,
+    .major,
+    .dimension,
+    .cosmos-card {
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: var(--teal-deep);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .major {
+      padding: 10px 0;
+      border-radius: 0;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      font-weight: 600;
+    }
+
+    .major-label {
+      width: 100%;
+      margin: 4px 0 2px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      grid-column: 1 / -1;
+    }
+
+    .major.secondary {
+      background: transparent;
+      color: rgba(24, 39, 44, 0.72);
+    }
+
+    .guidance-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .guidance-item {
+      padding: 0 0 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .guidance-item + .guidance-item {
+      padding-top: 14px;
+    }
+
+    .guidance-item strong {
+      display: block;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    .guidance-item p {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .dimension {
+      flex: 1 1 210px;
+      padding: 16px;
+      border-radius: 14px;
+    }
+
+    .dimension strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .dimension span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .dimension p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .dimension p:first-of-type {
+      margin-top: 12px;
+    }
+
+    .dimension-key {
+      color: var(--teal-deep);
+      font-weight: 800;
+    }
+
+    .profile-long {
+      display: grid;
+      gap: 12px;
+    }
+
+    .profile-lead,
+    .profile-part {
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: none;
+    }
+
+    .profile-lead {
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+
+    .profile-sections {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .profile-part strong {
+      display: block;
+      color: var(--teal-deep);
+      font-size: 17px;
+    }
+
+    .profile-part p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .profile-rest {
+      border-style: dashed;
+      background: #fbf7ef;
+    }
+
+    .cosmos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .cosmos-card {
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .cosmos-card strong {
+      color: var(--teal-deep);
+      font-size: 20px;
+    }
+
+    .cosmos-card p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .small {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .poster-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(12, 23, 26, 0.64);
+      backdrop-filter: blur(6px);
+    }
+
+    .poster-modal.active {
+      display: flex;
+    }
+
+    .poster-sheet {
+      width: min(100%, 430px);
+      max-height: 92vh;
+      overflow: auto;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    }
+
+    .poster-sheet h3 {
+      font-size: 22px;
+    }
+
+    .poster-sheet p {
+      margin-top: 8px;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .poster-actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .poster-actions button {
+      flex: 1;
+    }
+
+    .poster-preview {
+      margin-top: 14px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .poster-preview img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .poster-preview .poster-card {
+      width: 100%;
+      min-height: auto;
+      padding: 20px;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      transform: scale(1);
+      transform-origin: top center;
+    }
+
+    .poster-preview .poster-top {
+      grid-template-columns: 1fr;
+    }
+
+    .poster-preview .poster-badges,
+    .poster-preview .poster-footer {
+      grid-template-columns: 1fr;
+    }
+
+    .poster-preview .poster-qr {
+      width: 236px;
+      height: 236px;
+      margin: 0 auto;
+    }
+
+    .poster-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
+      width: 720px;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    .poster-card {
+      position: relative;
+      width: 720px;
+      min-height: 1280px;
+      padding: 34px;
+      border-radius: 28px;
+      color: var(--ink);
+      background: #fffdf8;
+      box-shadow: 0 28px 64px rgba(13, 36, 34, 0.1);
+      border: 1px solid var(--line);
+    }
+
+    .poster-card::before {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(18, 61, 59, 0.08);
+      pointer-events: none;
+    }
+
+    .poster-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) 248px;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .poster-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .poster-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .poster-brand {
+      display: inline-flex;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: #eef5f2;
+      border: 1px solid #d6e7e0;
+      color: var(--teal-deep);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .poster-mark {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #fbf7ef;
+      border: 1px solid var(--line);
+      color: var(--teal-deep);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0;
+      box-shadow: none;
+    }
+
+    .poster-title-note {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #f7efe3;
+      border: 1px solid #e6d4bb;
+      color: #8a4b05;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.55;
+      box-shadow: none;
+    }
+
+    .poster-title {
+      margin-top: 18px;
+      color: var(--teal-deep);
+      font-size: clamp(28px, 3.3vw, 42px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-title.is-long {
+      font-size: clamp(25px, 3vw, 36px);
+    }
+
+    .poster-title.is-xlong {
+      font-size: clamp(22px, 2.6vw, 30px);
+    }
+
+    .poster-title.is-xxlong {
+      font-size: clamp(19px, 2.25vw, 26px);
+    }
+
+    .poster-summary {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .poster-art {
+      min-height: 308px;
+      align-self: stretch;
+      border-radius: 18px;
+      border: 1px solid #d8e2dd;
+      background: #f4f2ea;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .poster-badges {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .poster-badge {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fbfaf6;
+    }
+
+    .poster-badge-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .poster-badge small {
+      flex: 0 0 auto;
+      color: #8a4b05;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .poster-badge strong {
+      display: block;
+      min-width: 0;
+      color: #1f5a56;
+      font-size: 23px;
+      line-height: 1.1;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .poster-badge strong.is-long {
+      font-size: 20px;
+    }
+
+    .poster-badge strong.is-xlong {
+      font-size: 17px;
+    }
+
+    .poster-badge p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .poster-section {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fbfaf6;
+    }
+
+    .poster-section-title {
+      color: #8a4b05;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .poster-direction {
+      margin-top: 8px;
+      color: #1f5a56;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .poster-direction-desc {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .poster-major-tags {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .poster-major-tag {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #eef5f2;
+      border: 1px solid #d6e7e0;
+      color: #12413e;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .poster-footer {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+      border-radius: 18px;
+      background: #fbfaf6;
+      border: 1px solid var(--line);
+    }
+
+    .poster-footer-copy {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #eef5f2;
+      color: var(--teal-deep);
+      font-size: 15px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .poster-qr {
+      width: 228px;
+      height: 228px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+    }
+
+    .poster-qr canvas,
+    .poster-qr img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+    }
+
+    .poster-footer strong {
+      display: block;
+      color: var(--teal-deep);
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .poster-footer p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 800px) {
+      .app {
+        width: min(100vw - 16px, 960px);
+        padding-top: 16px;
+      }
+
+      .hero,
+      .panel,
+      .result,
+      .note {
+        padding: 18px;
+        border-radius: 22px;
+      }
+
+      .result-top,
+      .result-badges,
+      .type-strip,
+      .report-grid,
+      .major-path,
+      .stats,
+      .career-title-grid,
+      .profile-sections,
+      .cosmos-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .type-unit + .type-unit,
+      .major-path-column + .major-path-column {
+        padding-left: 0;
+        padding-top: 24px;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .report-column + .report-column {
+        padding-left: 24px;
+        padding-top: 24px;
+        border-left: 0;
+        border-top: 0;
+      }
+
+      .result-module-feature,
+      .result-module-soft,
+      .result-module-note {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .direction-card {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "main"
+          "strengths"
+          "majors";
+        height: auto;
+      }
+
+      .report-column {
+        display: block;
+        height: auto;
+      }
+
+      .majors {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .actions button {
+        width: 100%;
+      }
+
+      .hero h1 {
+        margin-top: 8px;
+      }
+
+      .hero-title-main {
+        font-size: clamp(44px, 14vw, 72px);
+      }
+
+      .scale-text {
+        font-size: 16px;
+      }
+
+      .scale-head {
+        display: none;
+      }
+
+      .scale-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .scale-cell {
+        display: inline-grid;
+        grid-auto-flow: column;
+        justify-content: start;
+      }
+
+      .scale-row > .scale-cell {
+        display: none;
+      }
+
+      .scale-options-mobile {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+
+      .scale-options-mobile .scale-cell {
+        display: grid;
+      }
+
+      .scale-option-label {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+        line-height: 1.3;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat + .stat {
+        padding-left: 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section id="heroSection" class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">EduTI 专业倾向测评</div>
+        <h1>
+          <span class="hero-brand">EduTI</span>
+          <span class="hero-title-main">开始EduTI测试</span>
+        </h1>
+        <p>一题一题答，最后直接落到你的专业方向页。</p>
+      </div>
+    </section>
+
+    <div class="stack">
+      <section id="quizCard" class="panel">
+        <div class="progress-row">
+          <div>
+            <div id="progressText" class="progress-meta">已完成 0 / 15</div>
+            <div class="progress-track">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </div>
+          <div id="modeText" class="progress-meta"></div>
+        </div>
+
+        <div class="scale-head">
+          <strong>题目</strong>
+          <span>完全不像我</span>
+          <span>不太像我</span>
+          <span>一般</span>
+          <span>比较像我</span>
+          <span>非常像我</span>
+        </div>
+        <div id="questionList" class="scale-list"></div>
+        <div id="tip" class="tip">还有题目没有作答。</div>
+        <div class="actions">
+          <button id="nextBtn" class="primary" type="button">查看结果</button>
+        </div>
+      </section>
+
+      <section class="note quiz-note">
+        <p class="small quiz-disclaimer">免责说明：本测试仅用于帮助你做专业探索和自我了解，结果不构成正式的升学、志愿填报或职业建议。真正做选择时，还需要结合成绩、选科要求、院校培养方案和当年招生政策综合判断。</p>
+      </section>
+
+      <section id="resultCard" class="result">
+        <div class="result-brief">
+          <div id="resultKicker" class="kicker">你的 EduTI 专业倾向</div>
+          <h2 id="resultTitle" class="result-title"></h2>
+          <p id="resultMeta" class="result-meta"></p>
+          <p id="resultSummary" class="result-summary"></p>
+          <div id="resultBadges" class="result-badges"></div>
+        </div>
+
+        <div class="result-modules">
+          <div class="result-module result-module-feature">
+            <span class="module-kicker">共鸣画像</span>
+            <h3 class="section-title">你更像这样的人</h3>
+            <div id="profileLead" class="result-copy-group"></div>
+          </div>
+
+          <div class="result-module report-grid">
+            <div class="report-column">
+              <h3 class="section-title">核心优势</h3>
+              <p id="strengthText" class="result-copy"></p>
+              <div id="strengthTags" class="tag-row"></div>
+            </div>
+            <div class="report-column">
+              <h3 class="section-title">适配环境</h3>
+              <p id="fitText" class="result-copy"></p>
+              <div id="fitTags" class="tag-row"></div>
+            </div>
+          </div>
+
+          <div class="result-module result-module-soft">
+            <span class="module-kicker">方向展开</span>
+            <h3 class="section-title">三个适合继续深看的方向</h3>
+            <p id="majorIntro" class="result-copy"></p>
+            <div id="majorPath" class="major-path"></div>
+          </div>
+
+          <div id="courseSection" class="result-module result-module-soft course-cta">
+            <span class="module-kicker">下一步探索</span>
+            <h3 class="section-title">可以继续了解的方向</h3>
+            <p id="courseIntro" class="result-copy"></p>
+            <div id="courseLinks" class="course-links"></div>
+          </div>
+
+          <div class="result-module result-module-note">
+            <span class="module-kicker">免责说明</span>
+            <p id="referenceNote" class="result-note-copy"></p>
+          </div>
+        </div>
+
+        <div class="actions result-actions">
+          <button id="savePosterBtn" class="primary" type="button">保存分享海报</button>
+          <button id="restartBtn" class="secondary" type="button">重新测一次</button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div id="posterModal" class="poster-modal">
+    <div class="poster-sheet">
+      <h3>分享海报已生成</h3>
+      <p>浏览器会优先直接下载这张海报。如果没有自动保存，再把这里这张图另存即可。</p>
+      <div class="poster-actions">
+        <button id="posterCloseBtn" class="secondary" type="button">关闭</button>
+      </div>
+      <div class="poster-preview">
+        <div id="posterPreviewCard"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="poster-stage" aria-hidden="true">
+    <div id="posterCard" class="poster-card">
+      <div class="poster-top">
+        <div class="poster-copy">
+          <div class="poster-meta">
+            <div class="poster-brand">EduTI 专业倾向</div>
+            <div class="poster-mark">EduTI</div>
+          </div>
+          <div id="posterTitle" class="poster-title"></div>
+          <div id="posterTitleNote" class="poster-title-note"></div>
+          <div id="posterSummary" class="poster-summary"></div>
+        </div>
+        <div id="posterArt" class="poster-art"></div>
+      </div>
+
+      <div class="poster-badges">
+        <div class="poster-badge">
+          <div class="poster-badge-head">
+          <small id="posterBadgeLabel1">隐藏天赋</small>
+            <strong id="posterCareerMain"></strong>
+          </div>
+          <p id="posterCareerMainDesc"></p>
+        </div>
+        <div class="poster-badge">
+          <div class="poster-badge-head">
+            <small id="posterBadgeLabel2">辅助方向</small>
+            <strong id="posterCareerSub"></strong>
+          </div>
+          <p id="posterCareerSubDesc"></p>
+        </div>
+      </div>
+
+      <div class="poster-section">
+        <div class="poster-section-title">建议优先了解的专业</div>
+        <div id="posterDirection" class="poster-direction"></div>
+        <div id="posterDirectionDesc" class="poster-direction-desc"></div>
+        <div id="posterMajors" class="poster-major-tags"></div>
+      </div>
+      <div class="poster-footer">
+        <div id="posterQr" class="poster-qr"></div>
+        <div>
+          <strong>扫码关注公众号</strong>
+          <p>海报上的二维码会直接跳转到公众号，关注后即可继续测试，也方便转发给朋友。</p>
+          <div id="posterFooterCopy" class="poster-footer-copy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const labels = {
+      philosophy: "哲",
+      economics: "经",
+      lawPolitics: "法",
+      education: "教",
+      communication: "文",
+      historyCulture: "史",
+      science: "理",
+      engineering: "工",
+      agriculture: "农",
+      medicine: "医",
+      management: "管",
+      artCreative: "艺",
+      interdisciplinary: "交"
+    };
+
+    const names = {
+      philosophy: "哲学思辨型",
+      economics: "经济金融型",
+      lawPolitics: "法政公共型",
+      education: "教育发展型",
+      communication: "人文传播型",
+      historyCulture: "历史文化型",
+      science: "理学研究型",
+      engineering: "工程技术型",
+      agriculture: "生态农业型",
+      medicine: "医学健康型",
+      management: "管理运营型",
+      artCreative: "艺术创意型",
+      interdisciplinary: "交叉融合型"
+    };
+
+    const QUESTION_COUNT = 15;
+    const questionBaseCategories = [
+      "engineering",
+      "science",
+      "medicine",
+      "agriculture",
+      "economics",
+      "management",
+      "lawPolitics",
+      "communication",
+      "historyCulture",
+      "education",
+      "artCreative",
+      "interdisciplinary",
+      "philosophy"
+    ];
+    const broadCategories = Object.keys(labels);
+    const categoryScoreTarget = 30;
+    const broadSignalTierMap = Object.fromEntries(
+      Array.from({ length: 30 }, (_, index) => [`q${index + 1}`, "strong"])
+    );
+    const broadSignalWeights = {
+      strong: 1,
+      aux: 1,
+      weak: 1
+    };
+    const broadContributionCap = 15;
+
+    function questionPrimaryCategory(question) {
+      const broad = question.options.find((option) => option.value === "scale_4")?.broad || {};
+      return Object.entries(broad).sort((a, b) => b[1] - a[1])[0]?.[0] || "other";
+    }
+
+    const majorPools = {
+      philosophy: ["哲学类", "马克思主义理论类", "政治学类", "历史学类"],
+      economics: ["经济学类", "财政学类", "金融学类", "经济与贸易类"],
+      lawPolitics: ["法学类", "政治学类", "社会学类", "民族学类", "公安学类", "马克思主义理论类"],
+      education: ["教育学类", "体育学类", "心理学类"],
+      communication: ["中国语言文学类", "外国语言文学类", "新闻传播学类"],
+      historyCulture: ["历史学类", "中国语言文学类", "哲学类"],
+      science: ["数学类", "物理学类", "化学类", "天文学类", "地理科学类", "大气科学类", "海洋科学类", "地球物理学类", "地质学类", "生物科学类", "心理学类", "统计学类"],
+      engineering: ["力学类", "机械类", "材料类", "能源动力类", "电气类", "电子信息类", "自动化类", "计算机类", "土木类", "水利类", "测绘类", "化工与制药类", "地质类", "矿业类", "纺织类", "轻工类", "交通运输类", "海洋工程类", "航空航天类", "兵器类", "核工程类", "农业工程类", "林业工程类", "环境科学与工程类", "生物医学工程类", "食品科学与工程类", "建筑类", "安全科学与工程类", "生物工程类", "公安技术类", "交叉工程类"],
+      agriculture: ["植物生产类", "自然保护与环境生态类", "动物生产类", "动物医学类", "林学类", "水产类", "草学类"],
+      medicine: ["基础医学类", "临床医学类", "口腔医学类", "公共卫生与预防医学类", "中医学类", "中西医结合类", "药学类", "中药学类", "法医学类", "医学技术类", "护理学类"],
+      management: ["管理科学与工程类", "工商管理类", "农业经济管理类", "公共管理类", "图书情报与档案管理类", "物流管理与工程类", "工业工程类", "电子商务类", "旅游管理类"],
+      artCreative: ["艺术学理论类", "音乐与舞蹈学类", "戏剧与影视学类", "美术学类", "设计学类"],
+      interdisciplinary: ["交叉工程类", "生物医学工程类", "生物工程类", "管理科学与工程类"]
+    };
+
+    const majorAliasMap = {
+      "国际经济与贸易类": "经济与贸易类",
+      "数字经济": "经济学类",
+      "金融科技": "金融学类",
+      "国际关系类": "政治学类",
+      "公共政策类": "政治学类",
+      "行政管理类": "公共管理类",
+      "学前教育": "教育学类",
+      "特殊教育": "教育学类",
+      "教育技术学": "教育学类",
+      "心理教育相关方向": "心理学类",
+      "网络与新媒体": "新闻传播学类",
+      "汉语言教育相关方向": "中国语言文学类",
+      "考古学类": "历史学类",
+      "文物与博物馆类": "历史学类",
+      "文化遗产相关方向": "历史学类",
+      "环境科学类": "地理科学类",
+      "农学类": "植物生产类",
+      "生态保护相关方向": "自然保护与环境生态类",
+      "康复治疗类": "医学技术类",
+      "信息管理类": "管理科学与工程类",
+      "数字媒体艺术": "设计学类",
+      "动画": "戏剧与影视学类",
+      "戏剧影视类": "戏剧与影视学类",
+      "音乐与舞蹈类": "音乐与舞蹈学类",
+      "集成电路科学与工程": "交叉工程类",
+      "旅游管理类": "旅游管理类",
+      "公共卫生类": "公共卫生与预防医学类"
+    };
+
+    function normalizeMajorWeights(weights = {}) {
+      return Object.entries(weights).reduce((result, [major, value]) => {
+        const normalizedMajor = majorAliasMap[major] || major;
+        result[normalizedMajor] = Number(((result[normalizedMajor] || 0) + value).toFixed(2));
+        return result;
+      }, {});
+    }
+
+    const majorCategoryMap = Object.fromEntries(
+      Object.entries(majorPools).flatMap(([category, majors]) =>
+        majors.map((major) => [major, category])
+      )
+    );
+
+    const courseCatalog = {
+      philosophy: [
+        { label: "哲学类课程", href: "#course-philosophy" },
+        { label: "马克思主义理论类课程", href: "#course-marxism" }
+      ],
+      economics: [
+        { label: "经济学类课程", href: "#course-economics" }
+      ],
+      lawPolitics: [
+        { label: "法学类课程", href: "#course-law" },
+        { label: "社会学类课程", href: "#course-sociology" },
+        { label: "马克思主义理论类课程", href: "#course-marxism" }
+      ],
+      education: [],
+      communication: [
+        { label: "中国语言文学类课程", href: "#course-chinese-language" },
+        { label: "外国语言文学类课程", href: "#course-foreign-language" }
+      ],
+      historyCulture: [
+        { label: "历史学类课程", href: "#course-history" }
+      ],
+      science: [
+        { label: "数学类课程", href: "#course-math" },
+        { label: "化学类课程", href: "#course-chemistry" },
+        { label: "大气科学类课程", href: "#course-atmospheric" },
+        { label: "地理科学类课程", href: "#course-geography" }
+      ],
+      engineering: [
+        { label: "计算机类课程", href: "#course-computer" },
+        { label: "电子信息类课程", href: "#course-electronics" },
+        { label: "自动化类课程", href: "#course-automation" },
+        { label: "电气类课程", href: "#course-electrical" },
+        { label: "机械类课程", href: "#course-mechanical" },
+        { label: "能源动力类课程", href: "#course-energy" },
+        { label: "建筑类课程", href: "#course-architecture" },
+        { label: "环境科学与工程类课程", href: "#course-environmental-engineering" },
+        { label: "轻工类课程", href: "#course-light-industry" },
+        { label: "力学类课程", href: "#course-mechanics" }
+      ],
+      agriculture: [
+        { label: "食品科学与工程类课程", href: "#course-food-engineering" },
+        { label: "地理科学类课程", href: "#course-geography" },
+        { label: "环境科学与工程类课程", href: "#course-environmental-engineering" }
+      ],
+      medicine: [
+        { label: "基础医学类课程", href: "#course-basic-medicine" },
+        { label: "临床医学类课程", href: "#course-clinical-medicine" },
+        { label: "口腔医学类课程", href: "#course-stomatology" },
+        { label: "医学技术类课程", href: "#course-medical-technology" },
+        { label: "法医学类课程", href: "#course-forensic-medicine" },
+        { label: "公共卫生与预防医学类课程", href: "#course-public-health" },
+        { label: "护理学类课程", href: "#course-nursing" }
+      ],
+      management: [
+        { label: "管理科学与工程类课程", href: "#course-management-science" },
+        { label: "工商管理类课程", href: "#course-business-management" },
+        { label: "公共管理类课程", href: "#course-public-management" },
+        { label: "物流管理与工程类课程", href: "#course-logistics" },
+        { label: "工业工程类课程", href: "#course-industrial-engineering" }
+      ],
+      artCreative: [
+        { label: "设计学类课程", href: "#course-design" },
+        { label: "戏剧与影视学类课程", href: "#course-drama-film" }
+      ],
+      interdisciplinary: [
+        { label: "交叉工程类课程", href: "#course-interdisciplinary-engineering" },
+        { label: "生物医学工程类课程", href: "#course-biomedical-engineering" },
+        { label: "管理科学与工程类课程", href: "#course-management-science" }
+      ]
+    };
+
+    const archetypes = {
+      philosophy: {
+        title: "哲学思辨型",
+        subject: "哲学方向主导",
+        insight: "你不会只接收现成答案，常会继续追问一个观点成立的前提、边界和意义。",
+        focus: ["概念辨析", "深度追问", "逻辑推演", "价值判断"],
+        environments: ["深度阅读", "讨论辩论", "概念分析", "长期思考"],
+        desc: "适合从哲学类、思想类、理论类专业入口，继续看你更适合哪种深度思考路径。",
+        profile: {
+          lead: "你像一个不会轻易被表面答案满足的人。别人接受一个结论的时候，你常常还会继续想：它凭什么成立，它是不是只在某些条件下成立，它背后真正碰到的到底是什么问题。你对概念、边界、逻辑和意义有更高敏感度，这会让你在很多讨论里显得更慢一些，但也更容易看见别人没继续追下去的那一层。",
+          strength: "你的个人潜势在于概念辨析、深度追问、逻辑自洽和价值判断。你适合处理那些不能只靠背答案解决的问题，也适合在阅读、讨论、写作和长期思考中逐步形成自己的判断框架。经过训练，这种潜能可以发展成扎实的理论分析能力、公共表达能力和复杂议题判断能力。",
+          fit: "你更适合深度阅读、讨论辩论、概念分析和长期思考环境。专业选择上，可以重点比较课程是否重视原著阅读、论证训练、思想史脉络和书面表达，因为这些环节更容易把你的优势稳定地练出来。",
+          whyMajor: "哲学方向的专业通常围绕概念、论证、思想传统和价值问题展开。它适合你的地方在于：学习过程不是记住现成答案，而是不断训练你把问题想深、想透、想得更有依据。"
+        }
+      },
+      economics: {
+        title: "经济金融型",
+        subject: "经济学方向主导",
+        insight: "你常会自然地看见选择、成本、风险和趋势，不太会只把表面热度当答案。",
+        focus: ["趋势洞察", "数据判断", "成本意识", "决策分析"],
+        environments: ["市场分析", "商业研究", "数据判断", "政策经济研究"],
+        desc: "适合从经济、金融、贸易、财政和数字经济这些方向继续细看。",
+        profile: {
+          lead: "你像一个会下意识算账的人。这里的“算账”不只是钱，而是一个选择背后到底付出了什么、换来了什么、风险在哪里、接下来可能怎么变。面对行业变化、消费趋势、平台运营或社会热点，你不太容易只看热闹，更容易去想驱动它的结构和逻辑。",
+          strength: "你的个人潜势在于趋势观察、数据判断、成本收益分析和风险意识。你适合处理信息密度高、变化快、需要判断方向的问题。只要训练到位，这种潜能可以发展成金融分析、商业研究、市场分析或政策经济判断能力。",
+          fit: "你更适合市场分析、商业研究、数据判断和政策经济研究环境。专业选择上，可以重点看数学要求、案例训练、数据分析比例、实习场景和不同院校在金融、经济或数字经济方向上的培养差异。",
+          whyMajor: "经济金融类专业通常围绕资源配置、市场机制、数据分析和决策判断展开。它们适合你的地方在于：你对变化和风险的敏感，能在系统训练里慢慢变成稳定的分析框架。"
+        }
+      },
+      lawPolitics: {
+        title: "法政公共型",
+        subject: "法学方向主导",
+        insight: "你看问题时会本能地追问依据、边界和公共影响，不太愿意只凭情绪下判断。",
+        focus: ["规则意识", "论证分析", "公共判断", "立场平衡"],
+        environments: ["案例分析", "公共事务", "政策研究", "制度讨论"],
+        desc: "适合法学、政治学、社会学、国际关系、公共政策等方向的继续探索。",
+        profile: {
+          lead: "你像一个会追问“依据在哪里”的人。遇到规则、公共事件、争议话题或社会问题时，你更容易先去看边界、责任、程序和不同立场的影响，而不是立刻被情绪或表态带着走。你在意一件事是否讲得通，也在意它对更多人意味着什么。",
+          strength: "你的个人潜势在于规则意识、论证分析、公共议题理解和多方立场判断。你适合处理需要证据、边界、责任和表达的复杂问题。经过训练，这种潜能可以发展成法律分析、政策研究、公共事务判断或社会治理理解能力。",
+          fit: "你更适合案例分析、公共事务、政策研究和制度讨论环境。专业选择上，可以重点看阅读写作强度、案例讨论比例、是否强调社会调查与公共议题，以及未来职业路径的训练要求。",
+          whyMajor: "法政公共类专业通常围绕规则、制度、社会运行和公共议题展开。它们适合你的地方在于：你对依据和边界的敏感，能在长期训练里变成更严谨的分析与表达。"
+        }
+      },
+      education: {
+        title: "教育发展型",
+        subject: "教育学方向主导",
+        insight: "你会留意一个人是怎么理解、怎么卡住、又是怎么慢慢长出来的。",
+        focus: ["耐心表达", "成长支持", "学习观察", "结构讲解"],
+        environments: ["教学设计", "学习支持", "成长陪伴", "教育创新"],
+        desc: "适合从教育学、教育技术、学前教育、特殊教育等方向继续往下看。",
+        profile: {
+          lead: "你像一个会关注人成长过程的人。你不只看结果，也会注意一个人是怎么理解、怎么卡住、需要什么支持、怎样才能往前走。你容易把复杂内容拆成更容易理解的台阶，也更容易在帮助别人弄懂一件事的时候感到有价值。",
+          strength: "你的个人潜势在于耐心表达、支持他人、学习过程观察和结构化讲解。你适合做连接知识和人的工作，也适合在反馈、陪伴、引导和课程设计中逐步形成影响力。",
+          fit: "你更适合教学设计、学习支持、成长陪伴和教育创新环境。专业选择上，可以重点看教育实践机会、心理发展课程、技术工具应用，以及未来是更偏课堂、研究、产品还是成长支持方向。",
+          whyMajor: "教育发展类专业通常关注学习、成长、课程、心理和支持系统。它们适合你的地方在于：你帮助别人理解和发展的能力，可以在专业训练里慢慢变成更稳定的方法。"
+        }
+      },
+      communication: {
+        title: "人文传播型",
+        subject: "文学方向主导",
+        insight: "你容易注意到一句话怎么说才准确、一个内容怎么组织才真正打动人。",
+        focus: ["表达组织", "内容理解", "沟通连接", "文化感知"],
+        environments: ["写作表达", "内容策划", "媒体实践", "语言沟通"],
+        desc: "适合从语言文学、传播、新媒体、外语和内容表达相关方向深入了解。",
+        profile: {
+          lead: "你像一个会替信息找表达方式的人。你容易留意词语、语气、节奏、标题、故事和受众感受，也常常会在心里把一段信息重新组织一遍，想它怎样才更清楚、更有力量、更容易被理解。你不只是接收内容，也会自然地思考内容该怎么被讲出来。",
+          strength: "你的个人潜势在于表达组织、内容理解、沟通连接和文化感知。你适合把复杂信息讲清楚，把零散材料整理成有结构的表达，也适合处理需要理解受众和传播效果的任务。",
+          fit: "你更适合写作表达、内容策划、媒体实践和语言沟通环境。专业选择上，可以重点看写作训练、表达机会、媒体实践、外语要求和内容生产能力培养。",
+          whyMajor: "人文传播类专业通常训练阅读、写作、表达、传播和内容生产。它们适合你的地方在于：你对语言和受众的敏感，能够在持续训练里变成更稳定的表达能力与传播判断。"
+        }
+      },
+      historyCulture: {
+        title: "历史文化型",
+        subject: "历史学方向主导",
+        insight: "你不太满足于只看现在，常会继续追问一件事从哪里来、为什么会变成今天这样。",
+        focus: ["资料梳理", "脉络补全", "证据意识", "长线理解"],
+        environments: ["历史研究", "文博工作", "文化传播", "人文研究"],
+        desc: "适合从历史、考古、文博、文化遗产和人文研究方向继续深入。",
+        profile: {
+          lead: "你像一个会替现实补上前因的人。面对一个现象，你不太满足于只看结论，更想知道它从哪里来、经历过什么、为什么会走到今天。你对时间线、背景、资料和文化积累有更高敏感度，也更容易在阅读、比较和考证中建立自己的理解。",
+          strength: "你的个人潜势在于资料梳理、背景补全、证据意识和长线理解。你适合处理需要阅读、考证、比较和解释的问题，也适合把碎片信息整理成有脉络的故事或研究。",
+          fit: "你更适合历史研究、文博工作、文化传播和人文研究环境。专业选择上，可以重点看阅读写作量、资料分析训练、田野或馆藏实践，以及文化传播能力培养。",
+          whyMajor: "历史文化类专业通常强调资料、证据、时间脉络和文化解释。它们适合你的地方在于：你对背景和来处的敏感，能在长期训练里发展成扎实的人文分析能力。"
+        }
+      },
+      engineering: {
+        title: "工程技术型",
+        subject: "工学方向主导",
+        insight: "你不太喜欢把知识停在“听懂了”，更容易在需要真正搭起来、调顺、做成的事情里进入状态。",
+        focus: ["系统思维", "技术落地", "效率意识", "持续优化"],
+        environments: ["项目实践", "工程应用", "系统搭建", "技术迭代"],
+        desc: "适合从计算机、电子信息、自动化、机械、电气、建筑等工程方向继续深看。",
+        profile: {
+          lead: "你像一个习惯把想法落到现实里的人。面对一个问题，你不太满足于“知道概念”，而是会继续追问它能不能运行、哪里会卡住、怎样才能更稳定。你适合在有明确目标、真实约束和持续迭代的环境里发挥优势，因为你的兴奋点常常来自“把复杂东西做顺、做成、做得更好”。",
+          strength: "你的个人潜势在于系统理解、逻辑拆解、实践执行和持续优化。你容易把复杂任务拆成结构、流程和关键节点，也比较适合在反复测试、修正和升级中积累能力。这种潜能未来可以发展成工程实践能力、技术产品意识或跨学科解决问题的能力。",
+          fit: "你更适合项目制学习、工程实验、团队协作和技术应用型课程。专业选择上，可以优先了解那些有课程设计、实验平台、实训项目和产业应用场景的方向，因为这些环境更容易把你的能力训练出来。",
+          whyMajor: "工程技术类专业通常需要把数学、物理、计算机或工程原理转化为可运行的方案。它们适合你的地方在于：学习过程不只停留在书面知识，还会不断进入设计、搭建、测试、优化和解决实际问题的循环。"
+        }
+      },
+      science: {
+        title: "理学研究型",
+        subject: "理学方向主导",
+        insight: "比起只记住结论，你更容易被“它为什么成立、还能不能推下去”这件事吸引。",
+        focus: ["逻辑推演", "模型意识", "证据分析", "耐心验证"],
+        environments: ["理论研究", "数据分析", "实验探索", "科学建模"],
+        desc: "适合从数学、物理、化学、生物、统计、地理和大气科学方向继续细看。",
+        profile: {
+          lead: "你像一个会在表象下面继续往里看的人。很多人得到结论就停下了，你更想知道这个结论为什么成立、边界在哪里、换一个条件会不会失效。你对规律、模型、证据链和推导过程有更高敏感度，也更容易在安静、深入、需要耐心思考的学习任务里进入状态。",
+          strength: "你的个人潜势在于抽象思考、逻辑推理、模型建构和数据理解。你适合处理需要沉下心、拆变量、找关系、反复验证的问题。只要有足够训练，这类能力可以发展成科研能力、数据分析能力、实验设计能力或复杂问题建模能力。",
+          fit: "你更适合理论研究、实验探索、数据分析和科学建模环境。专业选择上，可以重点看数学基础、实验训练、科研机会和课程推导深度，尤其要判断自己是否愿意长期和抽象概念、数据、模型打交道。",
+          whyMajor: "理学类专业通常强调原理、模型、推导、实验和数据。它们适合你的地方在于：学习过程会不断训练你从现象中提炼规律，并用严谨方法验证判断。"
+        }
+      },
+      medicine: {
+        title: "医学健康型",
+        subject: "医学方向主导",
+        insight: "你会认真看见人的状态，也能接受重要问题背后那份细致、稳定和责任。",
+        focus: ["细致观察", "责任意识", "持续学习", "共情理解"],
+        environments: ["医疗实践", "健康服务", "医学研究", "公共健康管理"],
+        desc: "适合从基础医学、临床医学、口腔医学、护理、医学技术和公共卫生方向继续往下看。",
+        profile: {
+          lead: "你像一个会认真看见“人”的人。你对身体、心理、情绪、健康变化或个体差异比较敏感，也更愿意面对真实而具体的问题。对你来说，学习不只是把知识记住，还包括理解人的状态、承担责任、持续观察和长期服务。",
+          strength: "你的个人潜势在于细致观察、责任意识、耐心学习和共情理解。你适合处理需要谨慎判断、长期训练和不断更新知识的任务。未来这种潜能可以发展成医学判断力、健康服务能力、医学研究能力或公共健康管理能力。",
+          fit: "你更适合医疗实践、健康服务、医学研究和公共健康管理环境。专业选择上，需要重点了解学习周期、专业强度、实践要求和职业责任，判断自己是否愿意长期面对真实健康问题。",
+          whyMajor: "医学健康类专业通常要求细致、稳定、负责和持续学习。它们适合你的地方在于：专业训练会把你对人的关注转化为可实践的知识、技术和服务能力。"
+        }
+      },
+      management: {
+        title: "管理运营型",
+        subject: "管理学方向主导",
+        insight: "你对事情怎么推进、怎么分工、怎么把混乱排成路径，会比很多人更敏感。",
+        focus: ["统筹协调", "流程意识", "资源整合", "持续推进"],
+        environments: ["团队协调", "项目管理", "企业运营", "流程优化"],
+        desc: "适合从管理科学、工商管理、公共管理、物流、电商和工业工程方向继续细看。",
+        profile: {
+          lead: "你像一个会让事情往前走的人。面对一组任务，你会自然注意目标、分工、顺序、资源和关键节点。你不一定只满足于提出想法，更关心它能不能推进、谁来推进、哪里会堵住、怎样让整体更顺。",
+          strength: "你的个人潜势在于统筹协调、流程设计、资源整合和持续跟进。你适合把复杂目标拆成步骤，也适合在多人协作中看见节奏和效率。未来这种潜能可以发展成项目管理、运营管理、组织协调或管理科学分析能力。",
+          fit: "你更适合团队协作、项目管理、企业运营和流程优化环境。专业选择上，可以重点比较课程是偏数据决策、组织管理、商业落地、公共治理还是信息系统。",
+          whyMajor: "管理运营类专业通常关注组织如何运转、资源如何配置、流程如何优化。它们适合你的地方在于：专业训练能把你的推进意识和协调能力，转化为更系统的管理工具和运营方法。"
+        }
+      },
+      agriculture: {
+        title: "生态农业型",
+        subject: "农学方向主导",
+        insight: "你更容易看见生命、环境和时间这三个维度怎样一起作用，而不只盯眼前结果。",
+        focus: ["长期观察", "环境理解", "耐心投入", "系统维护"],
+        environments: ["农业科技", "食品研发", "生态保护", "生物资源管理"],
+        desc: "适合从农学、植物生产、动物医学、林学、水产、食品与生态保护方向继续深入。",
+        profile: {
+          lead: "你像一个会把眼光放到更长时间里的人。你容易关注生命系统、生态环境、食物来源、资源循环和人与自然的关系。相比只看眼前结果，你会更在意条件是否合适、环境是否健康、一个系统能不能长期稳定地生长和运行。",
+          strength: "你的个人潜势在于长期观察、环境理解、耐心投入和系统维护。你适合处理需要持续积累、细致照料和理解自然规律的问题。未来这种潜能可以发展成农业科技能力、生态保护意识、食品研发能力或生物资源管理能力。",
+          fit: "你更适合农业科技、食品研发、生态保护和生物资源管理环境。专业选择上，可以重点看实验实践、产业应用、野外或基地训练，以及专业和现实生活、生态议题之间的连接。",
+          whyMajor: "生态农业类专业通常围绕生命系统、食物资源、动植物、生态环境和可持续发展展开。它们适合你的地方在于：专业训练会把你对生命和环境的敏感，转化为可研究、可实践、可应用的专业能力。"
+        }
+      },
+      artCreative: {
+        title: "艺术创意型",
+        subject: "艺术学方向主导",
+        insight: "你对画面、节奏、风格和整体感受更敏感，也更在意呈现本身的力量。",
+        focus: ["审美感知", "创意表达", "内容呈现", "体验意识"],
+        environments: ["视觉设计", "数字内容", "创意产业", "艺术创作"],
+        desc: "适合关注设计、数字媒体艺术、动画、影视、音乐舞蹈和美术相关方向。",
+        profile: {
+          lead: "你像一个会把想法变成感受的人。你容易关注画面、空间、声音、风格、节奏和体验，也会在意一件作品是否有美感、是否能被记住、是否让人愿意停下来。你不只是完成信息传递，更在意呈现方式本身。",
+          strength: "你的个人潜势在于审美感知、创意表达、内容呈现和体验意识。你适合把抽象想法转化为视觉、影像、声音、空间或设计方案，也适合在不断练习和作品反馈中提升能力。",
+          fit: "你更适合视觉设计、数字内容、创意产业和艺术创作环境。专业选择上，可以重点看作品集要求、实践课程、软件技能、审美训练和行业作品标准。",
+          whyMajor: "艺术创意类专业通常强调作品、表达、设计、媒介和审美训练。它们适合你的地方在于：专业学习会把你的感受力和创造力，转化为更成熟的作品能力。"
+        }
+      },
+      interdisciplinary: {
+        title: "交叉融合型",
+        subject: "交叉学科方向主导",
+        insight: "你很容易在不同学科的连接处看问题，习惯把工具、场景和人放到同一张图里。",
+        focus: ["跨域整合", "工具适应", "系统联想", "问题迁移"],
+        environments: ["跨学科项目", "复合型训练", "技术协同", "场景落地"],
+        desc: "适合从交叉工程、生物医学工程、生物工程、管理科学与工程等复合方向继续深入了解。",
+        profile: {
+          lead: "你像一个会自动把不同模块放到一起看的人。面对一个新问题，你不太习惯只站在单一学科里看它，而是会自然地把技术、场景、流程、使用者和结果放到同一张图里。你更容易被“连接处”吸引，也更容易在新工具和新系统里找到切入口。",
+          strength: "你的个人潜势在于跨域整合、新工具适应、系统联想和问题迁移。你适合处理那些既要懂一点技术、又要看场景、还要会连接不同模块的问题。经过训练，这种潜能可以发展成复合型工程能力、交叉项目协同能力或新技术应用能力。",
+          fit: "你更适合跨学科项目、复合型训练、技术协同和场景落地环境。专业选择上，可以重点看课程是否真的跨学院、跨技术模块、跨应用场景，而不是只在名字上写着交叉。",
+          whyMajor: "交叉学科相关专业更强调不同知识模块之间的连接，不等于默认走纯计算机或纯自动化路线。它更适合你的地方在于：你擅长把技术、场景和问题放在一起看，这会让你在真正复合型的专业里更容易找到自己的位置。"
+        }
+      }
+    };
+
+    const scaleAnswerOptions = [
+      { value: "scale_0", title: "完全不像我", score: 0 },
+      { value: "scale_1", title: "不太像我", score: 1 },
+      { value: "scale_2", title: "一般", score: 2 },
+      { value: "scale_3", title: "比较像我", score: 3 },
+      { value: "scale_4", title: "非常像我", score: 4 }
+    ];
+
+    function scaledMap(weights = {}, score = 0) {
+      return Object.fromEntries(
+        Object.entries(weights).map(([key, value]) => [key, Number((value * score).toFixed(2))])
+      );
+    }
+
+    function makeScaleQuestion(config) {
+      const normalizedMajorBoosts = normalizeMajorWeights(config.majorBoosts);
+      return {
+        id: config.id,
+        type: "single",
+        mode: "",
+        tag: config.tag || "专业倾向量表",
+        prompt: config.prompt,
+        desc: config.desc || "",
+        options: scaleAnswerOptions.map((option) => ({
+          value: option.value,
+          title: option.title,
+          sub: option.sub || "",
+          broad: scaledMap(config.broad, option.score),
+          majorBoosts: scaledMap(normalizedMajorBoosts, option.score)
+        }))
+      };
+    }
+
+    const questionBank = [
+      makeScaleQuestion({
+        id: "q1",
+        prompt: "我看到一个现象时，会忍不住想：它为什么会这样？有没有规律？",
+        broad: { science: 3.2, engineering: 0.7, lawPolitics: 0.6 },
+        majorBoosts: { "数学类": 2, "物理学类": 2, "统计学类": 1.8, "计算机类": 1.2, "法学类": 0.6 }
+      }),
+      makeScaleQuestion({
+        id: "q2",
+        prompt: "我喜欢把一个想法做出来，让它真的能用、能演示。",
+        broad: { engineering: 3.3, management: 0.8, artCreative: 0.4 },
+        majorBoosts: { "计算机类": 2.2, "自动化类": 2, "电子信息类": 1.8, "机械类": 1.3, "数字媒体艺术": 0.8 }
+      }),
+      makeScaleQuestion({
+        id: "q3",
+        prompt: "我会对人的身体、情绪、心理状态或健康变化感兴趣。",
+        broad: { medicine: 3.4, education: 0.7, science: 0.5 },
+        majorBoosts: { "临床医学类": 2.2, "基础医学类": 1.9, "公共卫生与预防医学类": 1.7, "医学技术类": 1.4, "护理学类": 1.2, "康复治疗类": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q4",
+        prompt: "我对植物、动物、环境、食物从哪里来这类问题有兴趣。",
+        broad: { agriculture: 3.4, science: 1, medicine: 0.4 },
+        majorBoosts: { "农学类": 2.2, "植物生产类": 2.1, "生态保护相关方向": 1.9, "动物医学类": 1.7, "食品科学与工程类": 1.5, "林学类": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q5",
+        prompt: "我会在意一句话、一个标题、一个视频怎样表达才更打动人。",
+        broad: { communication: 2.7, artCreative: 1.4, education: 0.5 },
+        majorBoosts: { "新闻传播学类": 2.2, "网络与新媒体": 2, "中国语言文学类": 1.8, "外国语言文学类": 1.4, "汉语言教育相关方向": 1.2, "数字媒体艺术": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q6",
+        prompt: "我看到新闻或热点时，会想知道它以前发生过什么、为什么变成这样。",
+        broad: { historyCulture: 2.8, lawPolitics: 1.2, economics: 0.5, communication: 0.4 },
+        majorBoosts: { "历史学类": 2.2, "考古学类": 1.8, "文物与博物馆类": 1.7, "文化遗产相关方向": 1.5, "社会学类": 1.3, "政治学类": 1.1 }
+      }),
+      makeScaleQuestion({
+        id: "q7",
+        prompt: "遇到规则、校规、合同或社会事件时，我会先看依据和责任怎么划分。",
+        broad: { lawPolitics: 3.4, management: 0.5, historyCulture: 0.4 },
+        majorBoosts: { "法学类": 2.3, "公共政策类": 1.8, "行政管理类": 1.6, "政治学类": 1.4, "社会学类": 1.1, "公共管理类": 0.8 }
+      }),
+      makeScaleQuestion({
+        id: "q8",
+        prompt: "我会关注一件东西为什么会火、为什么贵、为什么有人愿意买。",
+        broad: { economics: 3.4, management: 1, communication: 0.3 },
+        majorBoosts: { "经济学类": 2.2, "金融学类": 2.1, "财政学类": 1.7, "国际经济与贸易类": 1.6, "数字经济": 1.3, "金融科技": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q9",
+        prompt: "我喜欢把一堆乱事整理成步骤、分工和时间安排。",
+        broad: { management: 3.1, engineering: 0.8, education: 0.4, economics: 0.3 },
+        majorBoosts: { "管理科学与工程类": 2.2, "工商管理类": 1.8, "公共管理类": 1.5, "物流管理与工程类": 1.4, "信息管理类": 1.3, "电子商务类": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q10",
+        prompt: "面对一个观点或常识，我会想：它默认了什么前提？换个立场还成立吗？",
+        broad: { philosophy: 3.1, lawPolitics: 0.9, historyCulture: 0.5, science: 0.3 },
+        majorBoosts: { "哲学类": 2.3, "马克思主义理论类": 1.9, "政治学类": 1.2, "法学类": 1, "历史学类": 0.8 }
+      }),
+      makeScaleQuestion({
+        id: "q11",
+        prompt: "我不介意为一个方案反复修改、测试，直到它更稳定、更好用。",
+        broad: { engineering: 2.8, science: 1.1, artCreative: 0.7, management: 0.5 },
+        majorBoosts: { "机械类": 1.9, "计算机类": 1.8, "材料类": 1.6, "自动化类": 1.6, "设计学类": 1.1, "物理学类": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q12",
+        prompt: "我愿意耐心听别人说话，也愿意解释、安慰或帮助别人。",
+        broad: { education: 2.2, medicine: 1.4, communication: 0.9, management: 0.4 },
+        majorBoosts: { "教育学类": 2.1, "心理教育相关方向": 1.9, "护理学类": 1.6, "学前教育": 1.4, "特殊教育": 1.2, "公共卫生与预防医学类": 0.9 }
+      }),
+      makeScaleQuestion({
+        id: "q13",
+        prompt: "新技术出现时，我会想把它和不同学科放在一起看，判断它会带来什么新变化。",
+        broad: { interdisciplinary: 2.8, engineering: 1.4, management: 1, science: 0.5 },
+        majorBoosts: { "交叉工程类": 2.2, "集成电路科学与工程": 1.9, "生物医学工程类": 1.6, "计算机类": 1.3, "电子信息类": 1.2, "管理科学与工程类": 0.9 }
+      }),
+      makeScaleQuestion({
+        id: "q14",
+        prompt: "我对画面、空间、声音、文字风格或整体美感比较有感觉。",
+        broad: { artCreative: 3.4, communication: 1.3, engineering: 0.5 },
+        majorBoosts: { "设计学类": 2.2, "数字媒体艺术": 2, "动画": 1.7, "戏剧影视类": 1.4, "美术学类": 1.2, "建筑类": 0.9 }
+      }),
+      makeScaleQuestion({
+        id: "q15",
+        prompt: "遇到设备、程序或流程卡住时，我会先去定位故障点，再想怎么修正。",
+        broad: { engineering: 3.1, interdisciplinary: 1, management: 0.7, science: 0.4 },
+        majorBoosts: { "自动化类": 2.1, "计算机类": 2, "机械类": 1.8, "电子信息类": 1.6, "工业工程类": 1.3, "交叉工程类": 1.1 }
+      }),
+      makeScaleQuestion({
+        id: "q16",
+        prompt: "如果一个知识点别人听不懂，我愿意换一种说法再讲一遍。",
+        broad: { education: 3.1, communication: 1.1, medicine: 0.5, management: 0.4 },
+        majorBoosts: { "教育学类": 2.2, "教育技术学": 1.8, "心理教育相关方向": 1.7, "汉语言教育相关方向": 1.3, "特殊教育": 1.1, "学前教育": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q17",
+        prompt: "我会被那种要同时懂技术、场景和人怎么配合的问题吸引。",
+        broad: { interdisciplinary: 2.9, engineering: 1.8, management: 0.5, science: 0.4 },
+        majorBoosts: { "交叉工程类": 2.1, "生物医学工程类": 1.9, "集成电路科学与工程": 1.8, "自动化类": 1.2, "建筑类": 1.1, "计算机类": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q18",
+        prompt: "我愿意花时间观察一个实验、数据或变化过程，而不是只要最后答案。",
+        broad: { science: 3, agriculture: 1, medicine: 0.7, engineering: 0.4 },
+        majorBoosts: { "生物科学类": 1.9, "化学类": 1.8, "环境科学类": 1.6, "统计学类": 1.4, "医学技术类": 1.2, "植物生产类": 1.1 }
+      }),
+      makeScaleQuestion({
+        id: "q19",
+        prompt: "我会关注疾病预防、用药安全、康复护理或公共健康这类话题。",
+        broad: { medicine: 3.3, education: 0.7, science: 0.5, agriculture: 0.3 },
+        majorBoosts: { "公共卫生与预防医学类": 2.2, "药学类": 2, "康复治疗类": 1.8, "护理学类": 1.6, "医学技术类": 1.5, "临床医学类": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q20",
+        prompt: "看到公司、店铺或平台的运营方式时，我会想它为什么这样安排。",
+        broad: { management: 2.9, economics: 1.3, communication: 0.4, engineering: 0.3 },
+        majorBoosts: { "工商管理类": 2.1, "电子商务类": 1.9, "物流管理与工程类": 1.6, "信息管理类": 1.5, "旅游管理类": 1.2, "经济学类": 1 }
+      }),
+      makeScaleQuestion({
+        id: "q21",
+        prompt: "我对货币、投资、贸易、消费变化或经济政策背后的逻辑感兴趣。",
+        broad: { economics: 3.3, lawPolitics: 0.7, management: 0.6, science: 0.4 },
+        majorBoosts: { "金融学类": 2.2, "财政学类": 1.9, "经济学类": 1.8, "国际经济与贸易类": 1.7, "数字经济": 1.4, "金融科技": 1.3 }
+      }),
+      makeScaleQuestion({
+        id: "q22",
+        prompt: "我看到一组数据、图表或实验结果时，会想把趋势、异常和原因整理出来。",
+        broad: { science: 3.1, economics: 1, engineering: 0.8, management: 0.4 },
+        majorBoosts: { "统计学类": 2.2, "数学类": 2, "地理科学类": 1.6, "化学类": 1.5, "经济学类": 1.2, "计算机类": 1.1 }
+      }),
+      makeScaleQuestion({
+        id: "q23",
+        prompt: "我对规则、公平、公共事务、社会问题或国际关系有持续兴趣。",
+        broad: { lawPolitics: 3.2, historyCulture: 0.8, communication: 0.5, economics: 0.4 },
+        majorBoosts: { "政治学类": 2, "法学类": 1.9, "国际关系类": 1.8, "公共政策类": 1.7, "社会学类": 1.5, "行政管理类": 1.3 }
+      }),
+      makeScaleQuestion({
+        id: "q24",
+        prompt: "我会对古代文明、地方文化、博物馆、文物或历史故事产生好奇。",
+        broad: { historyCulture: 3.4, communication: 0.6, education: 0.4, lawPolitics: 0.3 },
+        majorBoosts: { "历史学类": 2.2, "考古学类": 2, "文物与博物馆类": 1.9, "文化遗产相关方向": 1.8, "中国语言文学类": 1, "新闻传播学类": 0.8 }
+      }),
+      makeScaleQuestion({
+        id: "q25",
+        prompt: "我愿意用图片、视频、设计、音乐或作品来表达一个想法。",
+        broad: { artCreative: 3.4, communication: 1, engineering: 0.4, education: 0.3 },
+        majorBoosts: { "设计学类": 2.2, "数字媒体艺术": 2.1, "动画": 1.8, "戏剧影视类": 1.6, "音乐与舞蹈类": 1.2, "美术学类": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q26",
+        prompt: "我愿意了解土壤、水质、作物生长、动植物健康这类长期变化。",
+        broad: { agriculture: 3.4, science: 0.9, medicine: 0.5, engineering: 0.3 },
+        majorBoosts: { "农学类": 2.1, "植物生产类": 2, "动物医学类": 1.8, "林学类": 1.6, "水产类": 1.4, "生态保护相关方向": 1.3 }
+      }),
+      makeScaleQuestion({
+        id: "q27",
+        prompt: "我能接受健康相关专业需要长期训练、严谨操作和持续更新知识。",
+        broad: { medicine: 3.2, science: 0.8, education: 0.5 },
+        majorBoosts: { "临床医学类": 2, "口腔医学类": 1.8, "药学类": 1.7, "医学技术类": 1.6, "公共卫生与预防医学类": 1.4, "康复治疗类": 1.2 }
+      }),
+      makeScaleQuestion({
+        id: "q28",
+        prompt: "我会好奇一个行业怎么赚钱、怎么增长、风险在哪里。",
+        broad: { economics: 3.2, management: 1, engineering: 0.3, communication: 0.3 },
+        majorBoosts: { "经济学类": 2, "金融学类": 1.8, "数字经济": 1.7, "金融科技": 1.5, "工商管理类": 1.2, "国际经济与贸易类": 1.1 }
+      }),
+      makeScaleQuestion({
+        id: "q29",
+        prompt: "看到一段复杂信息时，我会想怎么讲，别人才会更快听懂、记住。",
+        broad: { communication: 3.1, education: 0.9, artCreative: 0.4, management: 0.3 },
+        majorBoosts: { "新闻传播学类": 2.2, "中国语言文学类": 1.9, "外国语言文学类": 1.6, "网络与新媒体": 1.5, "汉语言教育相关方向": 1.3, "数字媒体艺术": 0.8 }
+      }),
+      makeScaleQuestion({
+        id: "q30",
+        prompt: "我会被那些没有标准答案、需要反复辨析概念和价值取向的问题吸引。",
+        broad: { philosophy: 3.2, lawPolitics: 0.8, historyCulture: 0.6, communication: 0.3 },
+        majorBoosts: { "哲学类": 2.2, "马克思主义理论类": 1.9, "政治学类": 1.3, "历史学类": 1.1, "法学类": 1 }
+      })
+    ];
+
+    function pickRandomQuestions(bank, count) {
+      const shuffle = (items) =>
+        items
+          .map((item) => ({ item, random: Math.random() }))
+          .sort((a, b) => a.random - b.random)
+          .map(({ item }) => item);
+      const grouped = bank.reduce((result, question) => {
+        const category = questionPrimaryCategory(question);
+        result[category] = result[category] || [];
+        result[category].push(question);
+        return result;
+      }, {});
+      const selected = [];
+      const selectedIds = new Set();
+      const takeOne = (question) => {
+        if (!question || selectedIds.has(question.id) || selected.length >= count) return;
+        selected.push(question);
+        selectedIds.add(question.id);
+      };
+
+      questionBaseCategories.forEach((category) => {
+        if (selected.length >= count) return;
+        const candidate = shuffle((grouped[category] || []).filter((question) => !selectedIds.has(question.id)))[0];
+        takeOne(candidate);
+      });
+
+      const extraTickets = shuffle(
+        questionBaseCategories.flatMap((category) =>
+          shuffle((grouped[category] || []).filter((question) => !selectedIds.has(question.id))).map((question) => ({
+            category,
+            question
+          }))
+        )
+      );
+      const extraCategoryPicked = new Set();
+
+      extraTickets.forEach(({ category, question }) => {
+        if (selected.length >= count || extraCategoryPicked.has(category)) {
+          return;
+        }
+        takeOne(question);
+        if (selectedIds.has(question.id)) {
+          extraCategoryPicked.add(category);
+        }
+      });
+
+      const remaining = shuffle(bank.filter((question) => !selectedIds.has(question.id)));
+      return shuffle([...selected, ...remaining.slice(0, Math.max(0, count - selected.length))]);
+    }
+
+    let questions = pickRandomQuestions(questionBank, QUESTION_COUNT);
+
+    const answers = {};
+    let index = 0;
+
+    const quizCard = document.getElementById("quizCard");
+    const resultCard = document.getElementById("resultCard");
+    const progressText = document.getElementById("progressText");
+    const progressBar = document.getElementById("progressBar");
+    const questionList = document.getElementById("questionList");
+    const tip = document.getElementById("tip");
+    const nextBtn = document.getElementById("nextBtn");
+    const courseSection = document.getElementById("courseSection");
+    const restartBtn = document.getElementById("restartBtn");
+    const savePosterBtn = document.getElementById("savePosterBtn");
+    const posterModal = document.getElementById("posterModal");
+    const posterCloseBtn = document.getElementById("posterCloseBtn");
+    const posterPreviewCard = document.getElementById("posterPreviewCard");
+    const posterCard = document.getElementById("posterCard");
+    const posterQr = document.getElementById("posterQr");
+
+    const POSTER_QR_IMAGE = "./qingyun-wechat-qr.jpg?v=20260425";
+    let lastResultState = null;
+
+    function updateProgress() {
+      const completed = questions.filter((q) => answers[q.id]).length;
+      progressText.textContent = `已完成 ${completed} / ${questions.length}`;
+      progressBar.style.width = `${(completed / questions.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      tip.style.display = "none";
+      questionList.innerHTML = questions
+        .map((q, qIndex) => {
+          const selected = answers[q.id];
+          const desktopOptions = q.options.map((opt) => {
+            const active = selected === opt.value;
+            return `
+              <div class="scale-cell">
+                <button class="scale-radio${active ? " selected" : ""}" type="button" aria-label="${escapeXml(q.prompt)}：${escapeXml(opt.title)}" data-question="${q.id}" data-value="${opt.value}"></button>
+              </div>
+            `;
+          }).join("");
+          const mobileOptions = q.options.map((opt) => {
+            const active = selected === opt.value;
+            return `
+              <div class="scale-cell">
+                <button class="scale-radio${active ? " selected" : ""}" type="button" aria-label="${escapeXml(q.prompt)}：${escapeXml(opt.title)}" data-question="${q.id}" data-value="${opt.value}"></button>
+                <span class="scale-option-label">${escapeXml(opt.title)}</span>
+              </div>
+            `;
+          }).join("");
+          return `
+            <div class="scale-row">
+              <div class="scale-question">
+                <span class="scale-number">${String(qIndex + 1).padStart(2, "0")}</span>
+                <span class="scale-text">${escapeXml(q.prompt)}</span>
+              </div>
+              ${desktopOptions}
+              <div class="scale-options-mobile">${mobileOptions}</div>
+            </div>
+          `;
+        })
+        .join("");
+      updateProgress();
+    }
+
+    function scrollToQuestion(questionId) {
+      const rowIndex = questions.findIndex((item) => item.id === questionId);
+      const row = questionList.children[rowIndex];
+      row?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function nextUnansweredQuestionId(currentId) {
+      const currentIndex = questions.findIndex((item) => item.id === currentId);
+      const afterCurrent = questions.slice(currentIndex + 1).find((item) => !answers[item.id]);
+      if (afterCurrent) {
+        return afterCurrent.id;
+      }
+      return questions.find((item) => !answers[item.id])?.id || null;
+    }
+
+    function choose(questionId, value) {
+      answers[questionId] = value;
+      renderQuestion();
+      const nextQuestionId = nextUnansweredQuestionId(questionId);
+      requestAnimationFrame(() => {
+        if (nextQuestionId) {
+          scrollToQuestion(nextQuestionId);
+        } else {
+          nextBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    }
+
+    function allAnswered() {
+      const missing = questions.find((q) => !answers[q.id]);
+      if (missing) {
+        tip.textContent = "还有题目没有作答。";
+        tip.style.display = "block";
+        const row = questionList.children[questions.indexOf(missing)];
+        row?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+      }
+      return true;
+    }
+
+    function next() {
+      if (allAnswered()) {
+        showResult();
+      }
+    }
+
+    function buildMajorScores(sorted) {
+      const scoreByCategory = {};
+      const rankMultipliers = [1.15, 0.82, 0.66];
+
+      sorted.slice(0, 3).forEach(([category, total], idx) => {
+        const majors = majorPools[category] || [];
+        scoreByCategory[category] = scoreByCategory[category] || {};
+        majors.forEach((major) => {
+          scoreByCategory[category][major] = (scoreByCategory[category][major] || 0) + Number((total * rankMultipliers[idx]).toFixed(2));
+        });
+      });
+
+      questions.forEach((q) => {
+        const value = answers[q.id];
+        const opt = q.options.find((item) => item.value === value);
+        Object.entries(opt?.majorBoosts || {}).forEach(([major, boost]) => {
+          const category = majorCategoryMap[major];
+          if (!category || !scoreByCategory[category]) {
+            return;
+          }
+          scoreByCategory[category][major] = (scoreByCategory[category][major] || 0) + boost;
+        });
+      });
+
+      const flatScores = Object.entries(scoreByCategory)
+        .flatMap(([category, majors]) =>
+          Object.entries(majors).map(([major, score]) => [major, score, category])
+        )
+        .sort((a, b) => b[1] - a[1]);
+
+      return {
+        byCategory: scoreByCategory,
+        flat: flatScores
+      };
+    }
+
+    function rankedMajorsForCategory(category, scoreByCategory) {
+      return (majorPools[category] || [])
+        .map((major, index) => ({
+          major,
+          score: scoreByCategory?.[category]?.[major] || 0,
+          index
+        }))
+        .sort((a, b) => b.score - a.score || a.index - b.index)
+        .map((item) => item.major);
+    }
+
+    function buildMajorDirections(sorted, scoreByCategory) {
+      const roles = ["主方向", "备选方向一", "备选方向二"];
+      const cards = sorted.slice(0, 3).map(([category], index) => ({
+        role: roles[index],
+        index,
+        category,
+        title: names[category],
+        subject: archetypes[category]?.subject || "",
+        focus: (archetypes[category]?.focus || []).slice(0, index === 0 ? 4 : 2),
+        majors: rankedMajorsForCategory(category, scoreByCategory).slice(0, index === 0 ? 4 : 2),
+        whyMajor: archetypes[category]?.profile?.whyMajor || "",
+        summary:
+          index === 0
+            ? `${archetypes[category]?.profile?.lead || ""} ${archetypes[category]?.profile?.strength || ""}`.trim()
+            : archetypes[category]?.profile?.whyMajor || "",
+        courses: courseCatalog[category] || []
+      }));
+
+      return {
+        cards,
+        categories: cards.map((card) => card.category),
+        primary: cards[0]?.majors || [],
+        all: [...new Set(cards.flatMap((card) => card.majors))]
+      };
+    }
+
+    function typeName(top) {
+      return names[top];
+    }
+
+    const strengthNarrativeMap = {
+      philosophy: "你真正占优势的，不是抢着给答案，而是能把一个问题拆得更深、更准，找到很多人没有继续追下去的前提和边界。",
+      economics: "你更有优势的地方，在于能把表面现象往资源、成本、风险和决策逻辑上收，判断时不会只停在直觉。",
+      lawPolitics: "你的优势不只是在意规则，而是能把规则、责任、立场和现实影响放在一起判断，不容易只看单一角度。",
+      education: "你更可贵的优势，是能看见别人理解卡住的地方，也知道怎样把抽象知识变成对方更容易接住的内容。",
+      communication: "你的强项不只是会说，而是知道信息怎样组织、怎样表达、怎样被别人真正接收和记住。",
+      historyCulture: "你比较突出的地方，是能把碎片信息连成脉络，不只看结果，还会补上来处、背景和演变过程。",
+      science: "你真正有优势的地方，在于愿意慢下来，把现象拆成变量、关系和证据，再去验证哪些判断站得住。",
+      engineering: "你的优势更体现在把复杂问题落到结构、流程和执行环节里，能把想法一步步做成可运行的结果。",
+      agriculture: "你比较难得的优势，是能长期看一个系统的生长条件，不只盯结果，而是更关注环境、节奏和持续性。",
+      medicine: "你的优势常常体现在细致、稳定和责任感上，能在复杂信息里先抓住对人真正重要的部分。",
+      management: "你更突出的能力，在于能把目标、分工、资源和节奏放到一张图里，知道事情怎样才能真正往前走。",
+      artCreative: "你的优势不是单纯追求好看，而是能把感受、风格和表达方式组织成更完整的呈现效果。",
+      interdisciplinary: "你更特别的优势，在于能把不同模块放到一起看，不容易被单一学科卡住，反而擅长找到连接处。"
+    };
+
+    const sceneNarrativeMap = {
+      philosophy: "你通常更适合那些允许深入思考、保留复杂度、需要持续讨论和独立判断的学习环境。",
+      economics: "你更适合放在有真实案例、数据比较、趋势分析和决策讨论的环境里学，而不是只背抽象概念。",
+      lawPolitics: "你通常更适合规则清晰、案例充分、允许讨论公共议题和现实冲突的学习场景。",
+      education: "你更适合在互动感强、反馈及时、能看到别人变化和成长的环境里发挥稳定。",
+      communication: "你往往更适合有表达任务、内容产出、讨论反馈和媒介实践的学习环境。",
+      historyCulture: "你更适合阅读量足、资料充分、允许慢慢比较和梳理脉络的学习方式。",
+      science: "你通常更适合能反复验证、允许安静推演、重视实验和数据的学习环境。",
+      engineering: "你会在目标明确、任务具体、允许搭建和迭代的环境里更容易进入状态。",
+      agriculture: "你更适合和真实生命系统、基地实践、长期观察和环境变化相关的学习场景。",
+      medicine: "你通常更适合标准严格、实践要求高、强调稳定训练和长期积累的环境。",
+      management: "你更适合放在需要协作、推进、拆解任务和处理复杂流程的学习环境里。",
+      artCreative: "你更适合有作品反馈、审美训练、实际创作和反复打磨过程的环境。",
+      interdisciplinary: "你会在跨模块、跨场景、允许不同工具一起工作的环境里更容易把优势发挥出来。"
+    };
+
+    const profileDeepDiveMap = {
+      philosophy: "你不太会满足于把一个观点原样接住，更想知道它能成立到什么程度、在哪些地方会失效。很多人觉得抽象的问题离现实很远，你反而会觉得，越是复杂的问题，越需要先把概念和前提想清楚。",
+      economics: "你看问题时常会自然地往选择、代价、收益和风险上靠，不太容易只被表面热度带着走。别人看到的是一个结果，你更容易去追它背后的资源流动、决策逻辑和长期变化。",
+      lawPolitics: "你对一件事的敏感点，常常不只是对错本身，而是依据是什么、边界在哪里、会影响到谁。很多人先表态，你更容易先判断这件事讲不讲得通、站不站得住。",
+      education: "你对人的学习过程有天然关注，不只是看最后会不会，而是会留意哪里没听懂、哪里需要换一种讲法。你比较容易在帮助别人跨过理解门槛这件事里，感受到自己的价值。",
+      communication: "你会很自然地留意信息是怎么进入别人脑子里的，也会下意识判断什么表达更清楚、更有力量。很多人只是接收内容，你更容易同时站在“内容怎么被讲出来”的位置看问题。",
+      historyCulture: "你面对一个现象时，常常不会只盯当下，而是会继续追它从哪里来、怎么一步步变成今天这样。对你来说，很多问题只有放回时间、背景和脉络里，才算真正看明白。",
+      science: "你对规律和原理有耐心，不会因为一个结论听起来像对的，就急着停下来。越是需要拆变量、找关系、看证据、反复验证的任务，你越容易真正投入进去。",
+      engineering: "很多人对一件事的兴趣停在“原来如此”，你更容易在“那怎么把它做出来、跑起来、调顺”这里认真起来。越是需要拆步骤、找卡点、反复调试和持续优化的任务，你越容易进入状态，也越容易在做成之后获得成就感。",
+      agriculture: "你看问题时往往带着更长的时间尺度，不太会只盯短期结果。你更容易去关注一个系统的生长条件、环境变化和长期稳定性，这种眼光在很多人身上并不常见。",
+      medicine: "你对人的状态比较敏感，也能理解很多真正重要的事情，不可能只靠一时兴趣就做好。越是需要细致、稳定、长期投入和责任感的事情，你反而越能意识到它的分量。",
+      management: "你对“事情怎样才能真正往前走”这件事会比很多人更敏感。别人看到一堆任务可能先觉得乱，你往往会更快开始整理顺序、判断轻重、分配资源，脑子里自然形成一条推进路径。",
+      artCreative: "你不只是喜欢好看的东西，更容易留意为什么这个画面、节奏、风格会让人记住。很多人只是在看结果，你则更容易站到创作者的位置，去判断呈现本身有没有力量。",
+      interdisciplinary: "你不太习惯把问题关在单一学科里，而是会自然去看它和技术、场景、流程、使用者之间的连接。对你来说，真正有意思的部分往往不在单点，而在不同模块碰到一起之后会发生什么。"
+    };
+
+    function resultSummaryText(top, second, third, arc) {
+      return arc.insight;
+    }
+
+    function resultMetaText(top, second, third) {
+      const subject = (archetypes[top]?.subject || "").replace("方向主导", "");
+      return `主方向：${subject} · 备选方向：${names[second]}、${names[third]}`;
+    }
+
+    function renderResultBadges(top, second, third) {
+      return [
+        ["主方向", names[top]],
+        ["备选方向一", names[second]],
+        ["备选方向二", names[third]]
+      ]
+        .map(([label, value]) => `<div class="result-badge"><span>${escapeXml(label)}</span><strong>${escapeXml(value)}</strong></div>`)
+        .join("");
+    }
+
+    function profileText(arc, top, second, third) {
+      const paragraphs = [
+        arc.profile.lead,
+        `${profileDeepDiveMap[top] || ""} 同时，${names[second]}和${names[third]}也会一起出现，这说明你不是只适合一条单线，而是在主方向之外，还带着两条可以继续延展和对照的补充线索。`
+      ].filter(Boolean);
+      return paragraphs.map((text) => `<p>${escapeXml(text)}</p>`).join("");
+    }
+
+    function strengthText(top, arc) {
+      return `${strengthNarrativeMap[top] || arc.profile.strength} 这类能力如果持续训练，通常会先在${(arc.focus || []).slice(0, 2).join("、")}这些地方稳定表现出来。`;
+    }
+
+    function fitText(top, second, third, arc) {
+      return `${sceneNarrativeMap[top] || arc.profile.fit} 当学习过程里同时包含${(arc.environments || []).slice(0, 2).join("、")}这些元素时，你一般会更容易进入状态。`;
+    }
+
+    function majorIntroText(directionSet) {
+      const primary = (directionSet.primary || []).slice(0, 3).join("、");
+      return primary
+        ? `这三个方向分别对应你的主倾向、补充倾向和辅助线索。你可以先从${primary}开始看，再对照课程内容、培养方式、选科要求和未来去向，判断哪一条路更适合继续深入。`
+        : `这三个方向分别对应你的主倾向、补充倾向和辅助线索。接下来重点比较课程内容、培养方式、选科要求和未来去向，判断哪一条路更适合继续深入。`;
+    }
+
+    function renderMajorPath(directionSet) {
+      return (directionSet.cards || [])
+        .map((card) => {
+          return `
+            <article class="direction-card ${card.index === 0 ? "is-primary" : "is-secondary"}">
+              <div class="direction-main">
+                <div class="direction-card-head">
+                  <span class="direction-rank">${escapeXml(card.role)}</span>
+                  <h4>${escapeXml(card.title)}</h4>
+                  <p class="direction-subject">${escapeXml(card.subject)}</p>
+                </div>
+                <div class="direction-copy-wrap">
+                  <p class="direction-copy">${escapeXml(card.summary)}</p>
+                </div>
+              </div>
+              <div class="direction-block direction-block-strengths">
+                <span class="direction-block-label">优势特点</span>
+                <div class="tag-row">${renderTagPills(card.focus)}</div>
+              </div>
+              <div class="direction-block direction-block-majors">
+                <span class="direction-block-label">建议优先了解的专业</span>
+                <div class="major-tags">${(card.majors || []).map((major) => `<div class="major-tag">${escapeXml(major)}</div>`).join("")}</div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderTagPills(items) {
+      return items
+        .map((item) => `<span class="tag-pill">${escapeXml(item)}</span>`)
+        .join("");
+    }
+
+    function referenceNoteText() {
+      return `本结果用于帮助你认识自己的兴趣倾向、学习方式和能力结构，只能作为专业探索时的参考线索，不能替代正式的志愿建议。真正做选择时，还需要结合成绩区间、选科要求、院校培养方案和当年招生政策等多方面因素一起判断。`;
+    }
+
+    function courseIntroText(categories) {
+      const labelsText = (categories || []).map((category) => names[category]).join("、");
+      return `如果你想继续往下了解，可以先从下面这些方向对应的课程内容开始看。它们更适合帮你快速判断：这个专业主要学什么、核心课程大致有哪些、未来常见去向和收入情况如何，也能更早感受自己会不会愿意在这条路上继续投入。${labelsText ? ` 当前最值得先看的三条线是：${labelsText}。` : ""}`;
+    }
+
+    function collectCourseLinks(categories) {
+      const seen = new Set();
+      const order = categories || [];
+      const selected = [];
+      const quotaByIndex = [4, 2, 2];
+      const take = (link) => {
+        if (!link || seen.has(link.label) || selected.length >= 8) {
+          return;
+        }
+        seen.add(link.label);
+        selected.push(link);
+      };
+
+      order.forEach((category, index) => {
+        (courseCatalog[category] || [])
+          .slice(0, quotaByIndex[index] || 0)
+          .forEach(take);
+      });
+
+      order
+        .flatMap((category) => courseCatalog[category] || [])
+        .forEach(take);
+
+      return selected;
+    }
+
+    function renderCourseLinks(categories, className = "course-link") {
+      return collectCourseLinks(categories)
+        .map((link) => {
+          return `<a class="${escapeXml(className)}" href="${escapeXml(link.href)}">${escapeXml(link.label)}</a>`;
+        })
+        .join("");
+    }
+
+    function createCategoryAccumulator(factory) {
+      return Object.fromEntries(broadCategories.map((category) => [category, factory(category)]));
+    }
+
+    function topContributionSum(values, limit = broadContributionCap) {
+      return values
+        .slice()
+        .sort((a, b) => b - a)
+        .slice(0, limit)
+        .reduce((sum, value) => sum + value, 0);
+    }
+
+    function calculateCategoryOpportunityMax() {
+      const maxContributions = createCategoryAccumulator(() => []);
+
+      questionBank.forEach((q) => {
+        const tier = broadSignalTierMap[q.id] || "aux";
+        const weight = broadSignalWeights[tier] || 1;
+
+        broadCategories.forEach((category) => {
+          const optionScores = q.options
+            .map((opt) => (opt.broad?.[category] || 0) * weight)
+            .filter((value) => value > 0)
+            .sort((a, b) => b - a);
+
+          const picks = optionScores.slice(0, q.type === "multiple" ? q.max : 1);
+          maxContributions[category].push(...picks);
+        });
+      });
+
+      return Object.fromEntries(
+        broadCategories.map((category) => [category, Number(topContributionSum(maxContributions[category]).toFixed(2))])
+      );
+    }
+
+    function anchorAdjustedScore(score, signals, evidence) {
+      let adjusted = score;
+
+      if (signals.strongHits === 0) {
+        adjusted *= signals.auxHits >= 2 ? 0.68 : 0.42;
+      } else if (signals.strongHits === 1) {
+        adjusted *= 0.74;
+      } else if (signals.strongHits === 2 && signals.strong < 8) {
+        adjusted *= 0.9;
+      }
+
+      const reliability = Math.min(
+        1,
+        0.74 + Math.min(evidence.primaryQuestions || 0, 2) * 0.12 + Math.min(signals.primaryHits || 0, 2) * 0.07
+      );
+      adjusted *= reliability;
+
+      if ((evidence.primaryQuestions || 0) === 1 && (signals.primaryHits || 0) === 0) {
+        adjusted *= 0.88;
+      } else if ((evidence.primaryQuestions || 0) === 1 && (signals.primaryHits || 0) === 1 && signals.strong < 10) {
+        adjusted *= 0.94;
+      }
+
+      return Number(adjusted.toFixed(2));
+    }
+
+    function showResult() {
+      const broad = createCategoryAccumulator(() => 0);
+      const broadContributions = createCategoryAccumulator(() => []);
+      const sampleEvidence = createCategoryAccumulator(() => ({
+        primaryQuestions: 0
+      }));
+      const anchorSignals = createCategoryAccumulator(() => ({
+        strong: 0,
+        aux: 0,
+        weak: 0,
+        strongHits: 0,
+        auxHits: 0,
+        primaryHits: 0
+      }));
+      const categoryOpportunityMax = calculateCategoryOpportunityMax();
+
+      questions.forEach((q) => {
+        const tier = broadSignalTierMap[q.id] || "aux";
+        const weight = broadSignalWeights[tier] || 1;
+        const primaryCategory = questionPrimaryCategory(q);
+        if (sampleEvidence[primaryCategory]) {
+          sampleEvidence[primaryCategory].primaryQuestions += 1;
+        }
+        const values = q.type === "multiple" ? (answers[q.id] || []) : [answers[q.id]];
+        values.forEach((value) => {
+          const opt = q.options.find((item) => item.value === value);
+          const answerLevel = Number(String(value || "").split("_")[1] || 0);
+          if (!opt) {
+            return;
+          }
+          Object.entries(opt.broad || {}).forEach(([k, v]) => {
+            const weighted = v * weight;
+            broadContributions[k].push(weighted);
+            anchorSignals[k][tier] += v;
+            if (tier === "strong" && answerLevel >= 3 && v >= 2) {
+              anchorSignals[k].strongHits += 1;
+            }
+            if (tier === "aux" && answerLevel >= 3 && v >= 1.2) {
+              anchorSignals[k].auxHits += 1;
+            }
+            if (k === primaryCategory && answerLevel >= 3) {
+              anchorSignals[k].primaryHits += 1;
+            }
+          });
+        });
+      });
+
+      Object.keys(broad).forEach((key) => {
+        const max = categoryOpportunityMax[key] || categoryScoreTarget;
+        const rawScore = topContributionSum(broadContributions[key]);
+        const normalized = (rawScore / max) * categoryScoreTarget;
+        broad[key] = anchorAdjustedScore(normalized, anchorSignals[key], sampleEvidence[key]);
+      });
+
+      const sorted = Object.entries(broad).sort((a, b) => b[1] - a[1]);
+      const top = sorted[0][0];
+      const second = sorted[1][0];
+      const third = sorted[2][0];
+      const arc = archetypes[top];
+      const majorScoreResult = buildMajorScores(sorted);
+      const directions = buildMajorDirections(sorted, majorScoreResult.byCategory);
+      const courseLinks = renderCourseLinks(directions.categories);
+      document.getElementById("resultKicker").textContent = "你的 EduTI 专业倾向";
+      document.getElementById("resultTitle").textContent = typeName(top);
+      applyAdaptiveTitleClass(document.getElementById("resultTitle"));
+      document.getElementById("resultMeta").textContent = resultMetaText(top, second, third);
+      document.getElementById("resultSummary").textContent = resultSummaryText(top, second, third, arc);
+      document.getElementById("resultBadges").innerHTML = renderResultBadges(top, second, third);
+      document.getElementById("profileLead").innerHTML = profileText(arc, top, second, third);
+      document.getElementById("strengthText").textContent = strengthText(top, arc);
+      document.getElementById("fitText").textContent = fitText(top, second, third, arc);
+      document.getElementById("strengthTags").innerHTML = renderTagPills(arc.focus);
+      document.getElementById("fitTags").innerHTML = renderTagPills(arc.environments);
+      document.getElementById("majorIntro").textContent = majorIntroText(directions);
+      document.getElementById("majorPath").innerHTML = renderMajorPath(directions);
+      document.getElementById("referenceNote").textContent = referenceNoteText();
+      document.getElementById("courseIntro").textContent = courseIntroText(directions.categories);
+      document.getElementById("courseLinks").innerHTML = courseLinks;
+      courseSection.classList.toggle("course-empty", !courseLinks);
+
+      lastResultState = {
+        top,
+        second,
+        third,
+        arc,
+        majors: {
+          main: directions.primary,
+          all: directions.all
+        },
+        directions,
+        majorScores: majorScoreResult
+      };
+
+      document.querySelector(".app").classList.add("result-mode");
+      quizCard.classList.add("hidden");
+      resultCard.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function fillPoster(state) {
+      if (!state) {
+        return;
+      }
+      const posterSummary = state.arc?.insight || "";
+      const posterMajorGuide = "建议优先对照课程设置、实践方式、选科要求和未来去向。";
+      document.getElementById("posterTitle").textContent = names[state.top];
+      applyAdaptiveTitleClass(document.getElementById("posterTitle"));
+      document.getElementById("posterTitleNote").textContent = archetypes[state.top].subject;
+      document.getElementById("posterSummary").textContent = posterSummary;
+      document.getElementById("posterBadgeLabel1").textContent = "主方向";
+      document.getElementById("posterCareerMain").textContent = names[state.top];
+      applyAdaptiveTitleClass(document.getElementById("posterCareerMain"));
+      document.getElementById("posterCareerMainDesc").textContent = archetypes[state.top].profile.strength;
+      document.getElementById("posterBadgeLabel2").textContent = "备选方向";
+      document.getElementById("posterCareerSub").textContent = `${names[state.second]} / ${names[state.third]}`;
+      applyAdaptiveTitleClass(document.getElementById("posterCareerSub"));
+      document.getElementById("posterCareerSubDesc").textContent = `这两条线适合在你查专业时一起对照，看哪些方向更有交叉空间，也更接近你的真实状态。`;
+      document.getElementById("posterDirection").textContent = `${names[state.top]}`;
+      document.getElementById("posterDirectionDesc").textContent = posterMajorGuide;
+      document.getElementById("posterArt").innerHTML = artSvg(state.top, names[state.top]);
+      document.getElementById("posterMajors").innerHTML = (state.majors.main || [])
+        .map((major) => `<div class="poster-major-tag">${major}</div>`)
+        .join("");
+      document.getElementById("posterFooterCopy").textContent = `我的 EduTI 专业倾向是「${names[state.top]}」，你也来试试。`;
+    }
+
+    function renderPosterQr() {
+      posterQr.innerHTML = `<img alt="公众号二维码" src="${POSTER_QR_IMAGE}">`;
+    }
+
+    function escapeXml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function textUnits(text) {
+      return Array.from(String(text)).reduce((sum, char) => {
+        if (char === " ") {
+          return sum + 0.35;
+        }
+        if (/[\x00-\x7F]/.test(char)) {
+          if (/[A-Z]/.test(char)) {
+            return sum + 0.72;
+          }
+          return sum + 0.58;
+        }
+        return sum + 1;
+      }, 0);
+    }
+
+    function wrapText(text, maxUnits) {
+      const chars = Array.from(String(text || ""));
+      const lines = [];
+      let current = "";
+      let units = 0;
+
+      chars.forEach((char) => {
+        const charUnits = textUnits(char);
+        if (current && units + charUnits > maxUnits) {
+          lines.push(current);
+          current = char;
+          units = charUnits;
+        } else {
+          current += char;
+          units += charUnits;
+        }
+      });
+
+      if (current) {
+        lines.push(current);
+      }
+
+      return lines;
+    }
+
+    function clampWrappedLines(text, maxUnits, maxLines) {
+      const lines = wrapText(text || "", maxUnits);
+      if (lines.length <= maxLines) {
+        return lines;
+      }
+      const clamped = lines.slice(0, maxLines);
+      const chars = Array.from(clamped[maxLines - 1]);
+      const trimmed = chars.slice(0, Math.max(1, chars.length - 1)).join("").replace(/[，、；：,\s]*$/, "");
+      clamped[maxLines - 1] = `${trimmed}…`;
+      return clamped;
+    }
+
+    function titleLayout(text, maxUnits, sizes) {
+      const lines = wrapText(text, maxUnits);
+      const lineCount = Math.max(1, lines.length);
+      let fontSize = sizes.base;
+      let lineHeight = sizes.baseLine;
+
+      if (lineCount >= 4) {
+        fontSize = sizes.tight;
+        lineHeight = sizes.tightLine;
+      } else if (lineCount === 3) {
+        fontSize = sizes.mid;
+        lineHeight = sizes.midLine;
+      }
+
+      return { lines, fontSize, lineHeight };
+    }
+
+    function applyAdaptiveTitleClass(element) {
+      if (!element) {
+        return;
+      }
+      const length = Array.from((element.textContent || "").trim()).length;
+      element.classList.remove("is-long", "is-xlong", "is-xxlong");
+      if (element.classList.contains("poster-title")) {
+        if (length >= 16) {
+          element.classList.add("is-xxlong");
+        } else if (length >= 13) {
+          element.classList.add("is-xlong");
+        } else if (length >= 10) {
+          element.classList.add("is-long");
+        }
+        return;
+      }
+      if (length >= 14) {
+        element.classList.add("is-xlong");
+      } else if (length >= 10) {
+        element.classList.add("is-long");
+      }
+    }
+
+    function svgText(lines, x, y, fontSize, lineHeight, extra = "") {
+      const safe = lines.length ? lines : [""];
+      return safe
+        .map((line, index) => {
+          const lineY = y + index * lineHeight;
+          return `<text x="${x}" y="${lineY}" font-size="${fontSize}" ${extra}>${escapeXml(line)}</text>`;
+        })
+        .join("");
+    }
+
+    function svgSingleLineText(text, x, y, maxWidth, sizes, extra = "") {
+      const value = String(text || "");
+      const units = Math.max(1, textUnits(value));
+      const fittedSize = Math.max(
+        sizes.min,
+        Math.min(sizes.base, Math.floor((maxWidth / units) * 0.95))
+      );
+      const estimatedWidth = units * fittedSize;
+      const adjust =
+        estimatedWidth > maxWidth
+          ? ` textLength="${maxWidth}" lengthAdjust="spacingAndGlyphs"`
+          : "";
+      return `<text x="${x}" y="${y}" font-size="${fittedSize}"${adjust} ${extra}>${escapeXml(value)}</text>`;
+    }
+
+    function renderSvgChips(items, startX, startY, maxWidth, config = {}) {
+      const gap = config.gap ?? 14;
+      const rowGap = config.rowGap ?? 14;
+      const height = config.height ?? 54;
+      const minWidth = config.minWidth ?? 140;
+      const paddingFactor = config.paddingFactor ?? 24;
+      const paddingBase = config.paddingBase ?? 54;
+      const radius = config.radius ?? 18;
+      const fontSize = config.fontSize ?? 24;
+      const fontWeight = config.fontWeight ?? 800;
+      const fill = config.fill ?? "rgba(15,118,110,0.1)";
+      const stroke = config.stroke ?? "rgba(15,118,110,0.14)";
+      const textColor = config.textColor ?? "#12413e";
+      let x = startX;
+      let y = startY;
+      let output = "";
+
+      items.forEach((item) => {
+        const width = Math.max(minWidth, Math.round(textUnits(item) * paddingFactor + paddingBase));
+        if (x + width > startX + maxWidth) {
+          x = startX;
+          y += height + rowGap;
+        }
+        output += `
+          <rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}" fill="${fill}" stroke="${stroke}" />
+          <text x="${x + width / 2}" y="${y + Math.round(height * 0.64)}" text-anchor="middle" font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor}">${escapeXml(item)}</text>
+        `;
+        x += width + gap;
+      });
+
+      return output;
+    }
+
+    function extractSvgInner(svgMarkup) {
+      return String(svgMarkup)
+        .replace(/^.*?<svg[^>]*>/s, "")
+        .replace(/<\/svg>\s*$/s, "");
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function fetchPosterQrDataUrl() {
+      try {
+        const response = await fetch(POSTER_QR_IMAGE, { mode: "cors", cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("poster qr fetch failed");
+        }
+        return await blobToDataUrl(await response.blob());
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function buildPosterSvg(state, qrDataUrl) {
+      const width = 1080;
+      const height = 1080;
+      const accentMap = {
+        philosophy: ["#faf8f4", "#8a6f48", "#111827"],
+        engineering: ["#f4faf8", "#0f766e", "#111827"],
+        science: ["#f5f8fe", "#2563eb", "#111827"],
+        medicine: ["#fdf7f3", "#d97706", "#111827"],
+        economics: ["#f6faf4", "#65a30d", "#111827"],
+        management: ["#f5f8fc", "#0f766e", "#111827"],
+        communication: ["#fdf8f2", "#c2410c", "#111827"],
+        lawPolitics: ["#f7f7fd", "#4f46e5", "#111827"],
+        education: ["#fcf8f1", "#b45309", "#111827"],
+        agriculture: ["#f6faf2", "#65a30d", "#111827"],
+        historyCulture: ["#faf7f2", "#a16207", "#111827"],
+        artCreative: ["#fcf6f8", "#db2777", "#111827"],
+        interdisciplinary: ["#f6f8fe", "#2563eb", "#111827"]
+      };
+
+      const [soft, accent, deep] = accentMap[state.top] || accentMap.engineering;
+      const profileTextValue = `${state.arc?.profile?.lead || ""} ${profileDeepDiveMap[state.top] || ""}`.trim();
+      const summaryLines = clampWrappedLines(state.arc?.insight || "", 38, 2);
+      const profileLines = clampWrappedLines(profileTextValue, 44, 7);
+      const footerCopyLines = clampWrappedLines("扫码进入小程序，查看完整结果。", 24, 1);
+      const focusTags = renderSvgChips((state.arc?.focus || []).slice(0, 4), 128, 782, 360, {
+        height: 38,
+        minWidth: 120,
+        paddingFactor: 16,
+        paddingBase: 40,
+        gap: 10,
+        rowGap: 10,
+        radius: 20,
+        fontSize: 15,
+        fontWeight: 700,
+        fill: soft,
+        stroke: "rgba(17,24,39,0.08)",
+        textColor: deep
+      });
+      const majorTags = renderSvgChips((state.majors.main || []).slice(0, 4), 568, 782, 384, {
+        height: 38,
+        minWidth: 126,
+        paddingFactor: 16,
+        paddingBase: 40,
+        gap: 10,
+        rowGap: 10,
+        radius: 20,
+        fontSize: 15,
+        fontWeight: 700,
+        fill: "#ffffff",
+        stroke: "rgba(17,24,39,0.12)",
+        textColor: deep
+      });
+
+      const qrBlock = qrDataUrl
+        ? `
+          <rect x="112" y="908" width="100" height="100" rx="20" fill="#ffffff" stroke="rgba(17,24,39,0.08)" />
+          <image href="${qrDataUrl}" x="122" y="918" width="80" height="80" preserveAspectRatio="xMidYMid meet" />
+        `
+        : `
+          <rect x="112" y="908" width="100" height="100" rx="20" fill="#ffffff" stroke="rgba(17,24,39,0.08)" />
+          <text x="162" y="964" text-anchor="middle" font-size="16" font-weight="900" fill="${deep}">小程序</text>
+        `;
+
+      return {
+        width,
+        height,
+        svg: `
+          <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+            <rect width="${width}" height="${height}" fill="#f6f7fb"/>
+            <rect x="48" y="48" width="984" height="984" rx="36" fill="#ffffff" stroke="rgba(17,24,39,0.08)" />
+
+            <text x="96" y="116" font-size="18" font-weight="700" fill="#6b7280">你的 EduTI 专业倾向</text>
+            ${svgSingleLineText(names[state.top], 96, 204, 888, { base: 76, min: 38 }, `fill="${deep}" font-weight="900"`)}
+            ${svgSingleLineText(archetypes[state.top]?.subject || "", 96, 250, 780, { base: 22, min: 14 }, `fill="${accent}" font-weight="800"`)}
+            ${svgText(summaryLines, 96, 314, 28, 40, `fill="#374151" font-weight="700"`)}
+
+            <rect x="96" y="388" width="888" height="294" rx="28" fill="#fbfcfd" stroke="rgba(17,24,39,0.08)" />
+            <text x="128" y="434" font-size="14" font-weight="800" fill="#6b7280">你像这样的人</text>
+            ${svgText(profileLines, 128, 486, 18, 30, `fill="#374151" font-weight="600"`)}
+
+            <rect x="96" y="710" width="424" height="170" rx="24" fill="#fbfcfd" stroke="rgba(17,24,39,0.08)" />
+            <text x="128" y="732" font-size="14" font-weight="800" fill="#6b7280">优势特点</text>
+            ${focusTags}
+
+            <rect x="544" y="710" width="440" height="170" rx="24" fill="#fbfcfd" stroke="rgba(17,24,39,0.08)" />
+            <text x="576" y="732" font-size="14" font-weight="800" fill="#6b7280">建议先看的专业</text>
+            ${majorTags}
+
+            <rect x="96" y="892" width="888" height="132" rx="28" fill="#fbfcfd" stroke="rgba(17,24,39,0.08)" />
+            ${qrBlock}
+            <text x="250" y="952" font-size="34" font-weight="900" fill="${deep}">扫码查看完整结果</text>
+            <text x="250" y="988" font-size="18" font-weight="600" fill="#6b7280">也可以直接进入 EduTI 小程序继续测试。</text>
+            ${svgText(footerCopyLines, 250, 1014, 18, 24, `fill="${accent}" font-weight="800"`)}
+          </svg>
+        `
+      };
+    }
+
+    async function svgToPngBlob(svgMarkup, width, height) {
+      const blob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(image, 0, 0, width, height);
+        return await new Promise((resolve, reject) => {
+          canvas.toBlob((result) => {
+            if (result) {
+              resolve(result);
+            } else {
+              reject(new Error("png export failed"));
+            }
+          }, "image/png");
+        });
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function sanitizeFileName(name) {
+      return String(name).replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "-");
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    async function generatePoster() {
+      if (!lastResultState) {
+        return;
+      }
+
+      fillPoster(lastResultState);
+
+      try {
+        renderPosterQr();
+        savePosterBtn.disabled = true;
+        savePosterBtn.textContent = "正在生成...";
+        const qrDataUrl = await fetchPosterQrDataUrl();
+        const posterAsset = buildPosterSvg(lastResultState, qrDataUrl);
+        const pngBlob = await svgToPngBlob(posterAsset.svg, posterAsset.width, posterAsset.height);
+        const pngUrl = URL.createObjectURL(pngBlob);
+        posterPreviewCard.innerHTML = `<img alt="分享海报预览" src="${pngUrl}">`;
+        posterModal.classList.add("active");
+        triggerDownload(
+          pngBlob,
+          `EduTI-${sanitizeFileName(names[lastResultState.top])}.png`
+        );
+      } catch (error) {
+        alert("海报生成失败，请稍后重试。");
+      } finally {
+        savePosterBtn.disabled = false;
+        savePosterBtn.textContent = "保存分享海报";
+      }
+    }
+
+    function artSvg(type, labelOverride) {
+      const line = "#12413e";
+      const gold = "#d97706";
+      const mint = "#8cc9b7";
+      const coral = "#df875c";
+      const cream = "#fff8ea";
+      const common = 'fill="none" stroke-linecap="round" stroke-linejoin="round"';
+      const titleMap = {
+        philosophy: "哲学思辨",
+        engineering: "工程技术",
+        science: "理学研究",
+        medicine: "医学健康",
+        economics: "经济金融",
+        management: "管理运营",
+        communication: "人文传播",
+        lawPolitics: "法政公共",
+        education: "教育发展",
+        agriculture: "生态农业",
+        historyCulture: "历史文化",
+        artCreative: "艺术创意",
+        interdisciplinary: "交叉融合"
+      };
+
+      const palette = {
+        philosophy: ["#f6efe3", "#c8b08a"],
+        engineering: ["#e7f5ef", "#f8d48a"],
+        science: ["#e9f0ff", "#9bd7d0"],
+        medicine: ["#fff0e8", "#a6d7c7"],
+        economics: ["#eef8e8", "#8fcd7a"],
+        management: ["#eef6ff", "#7eb7dd"],
+        communication: ["#fff1dc", "#e7a36f"],
+        lawPolitics: ["#edf1ff", "#cab7e8"],
+        education: ["#fff7e8", "#e8bb62"],
+        agriculture: ["#e8f6df", "#f2c76e"],
+        historyCulture: ["#f3ead8", "#cdb88a"],
+        artCreative: ["#ffeaf0", "#e899b1"],
+        interdisciplinary: ["#edf3ff", "#a4b9ff"]
+      };
+
+      const face = `
+        <circle cx="150" cy="91" r="27" fill="#f3b27d"></circle>
+        <circle cx="138" cy="98" r="5" fill="${coral}" opacity="0.36"></circle>
+        <circle cx="162" cy="98" r="5" fill="${coral}" opacity="0.36"></circle>
+        <path d="M139 91h1m20 0h1" ${common} stroke="${line}" stroke-width="5"></path>
+        <path d="M141 107c7 7 16 7 23 0" ${common} stroke="${line}" stroke-width="4"></path>
+        <path d="M126 83c9-20 43-24 56 0-12-6-39-6-56 0Z" fill="${line}" opacity="0.92"></path>
+        <circle cx="128" cy="91" r="8" fill="#f3b27d"></circle>
+        <circle cx="172" cy="91" r="8" fill="#f3b27d"></circle>
+      `;
+
+      const person = (bodyFill, extra) => `
+        <ellipse cx="150" cy="181" rx="67" ry="13" fill="${line}" opacity="0.1"></ellipse>
+        ${extra}
+        <path d="M117 174c3-38 18-60 33-60s30 22 33 60Z" fill="${bodyFill}"></path>
+        <path ${common} stroke="${line}" stroke-width="7" d="M117 174c3-38 18-60 33-60s30 22 33 60"></path>
+        <path ${common} stroke="${line}" stroke-width="7" d="M132 138c-18 11-31 25-38 42m74-42c18 11 31 25 38 42"></path>
+        <circle cx="93" cy="181" r="6" fill="#f3b27d"></circle>
+        <circle cx="207" cy="181" r="6" fill="#f3b27d"></circle>
+        <path ${common} stroke="${line}" stroke-width="7" d="M136 172l-9 22m37-22l9 22"></path>
+        <circle cx="127" cy="195" r="6" fill="${line}"></circle>
+        <circle cx="173" cy="195" r="6" fill="${line}"></circle>
+        ${face}
+      `;
+
+      const scenes = {
+        engineering: `
+          ${person(mint, `
+            <rect x="80" y="80" width="44" height="32" rx="8" fill="${cream}"></rect>
+            <path ${common} stroke="${line}" stroke-width="5" d="M88 99h27m-14-13v26"></path>
+            <path ${common} stroke="${gold}" stroke-width="7" d="M190 76l26 26m-6-32l12 12-31 31-12-12 31-31Z"></path>
+            <path ${common} stroke="${line}" stroke-width="5" d="M191 141h29m-15-15v30"></path>
+          `)}
+        `,
+        science: `
+          ${person("#9bd7d0", `
+            <circle cx="96" cy="88" r="20" fill="${cream}"></circle>
+            <path ${common} stroke="${line}" stroke-width="6" d="M110 102l20 20"></path>
+            <path ${common} stroke="${gold}" stroke-width="5" d="M196 79c15 14 15 30 0 44m-17-37c7 7 7 16 0 24"></path>
+            <circle cx="213" cy="135" r="8" fill="${gold}"></circle>
+            <circle cx="87" cy="142" r="7" fill="${mint}"></circle>
+          `)}
+        `,
+        agriculture: `
+          ${person("#91cf8b", `
+            <circle cx="211" cy="72" r="18" fill="${gold}" opacity="0.9"></circle>
+            <path d="M94 164c1-36 15-60 43-72-1 35-14 58-43 72Z" fill="${mint}"></path>
+            <path d="M205 164c-2-34-15-55-39-65 1 31 13 54 39 65Z" fill="#a5d96a"></path>
+            <path ${common} stroke="${line}" stroke-width="6" d="M105 166c21-17 32-37 32-74m58 74c-20-16-30-36-29-67"></path>
+          `)}
+        `,
+        medicine: `
+          ${person("#f4b49a", `
+            <path d="M204 78c13 0 22 9 22 22 0 19-22 35-22 35s-22-16-22-35c0-13 9-22 22-22Z" fill="${cream}"></path>
+            <path ${common} stroke="${coral}" stroke-width="6" d="M204 78c13 0 22 9 22 22 0 19-22 35-22 35s-22-16-22-35c0-13 9-22 22-22Z"></path>
+            <path d="M92 92h12v18h18v12h-18v18H92v-18H74v-12h18Z" fill="${mint}"></path>
+          `)}
+        `,
+        communication: `
+          ${person("#f0c179", `
+            <path d="M82 103h42c13 0 23 6 29 13 6-7 16-13 29-13h36v50h-36c-13 0-23 6-29 13-6-7-16-13-29-13H82Z" fill="${cream}"></path>
+            <path ${common} stroke="${line}" stroke-width="5" d="M82 103h42c13 0 23 6 29 13 6-7 16-13 29-13h36v50h-36c-13 0-23 6-29 13-6-7-16-13-29-13H82Z"></path>
+            <path ${common} stroke="${gold}" stroke-width="5" d="M96 122h32m-32 16h24m65-16h19m-19 16h25"></path>
+          `)}
+        `,
+        education: `
+          ${person("#e8bb62", `
+            <rect x="78" y="92" width="58" height="50" rx="12" fill="${cream}"></rect>
+            <path ${common} stroke="${line}" stroke-width="5" d="M92 110h30m-30 16h22"></path>
+            <path ${common} stroke="${gold}" stroke-width="6" d="M190 82v72m-24-56h48m-40 28h32"></path>
+            <circle cx="220" cy="146" r="11" fill="${mint}"></circle>
+          `)}
+        `,
+        historyCulture: `
+          ${person("#d9bf8b", `
+            <rect x="80" y="88" width="55" height="70" rx="12" fill="${cream}"></rect>
+            <path ${common} stroke="${line}" stroke-width="5" d="M94 108h28m-28 17h22m-22 17h30"></path>
+            <path d="M198 82h38v16c0 7-5 12-10 16 5 4 10 9 10 16v28h-38v-28c0-7 5-12 10-16-5-4-10-9-10-16Z" fill="${cream}"></path>
+            <path ${common} stroke="${gold}" stroke-width="5" d="M198 82h38v16c0 7-5 12-10 16 5 4 10 9 10 16v28h-38v-28c0-7 5-12 10-16-5-4-10-9-10-16Z"></path>
+          `)}
+        `,
+        lawPolitics: `
+          ${person("#b9c6ee", `
+            <path d="M193 66c24 0 43 15 43 35 0 13-8 24-22 30l-6 17-16-11c-23 0-42-15-42-36s19-35 43-35Z" fill="${cream}"></path>
+            <path ${common} stroke="${line}" stroke-width="5" d="M181 96c3-8 10-13 19-13 10 0 18 7 18 16 0 7-4 11-10 15-5 3-7 6-7 11"></path>
+            <circle cx="199" cy="135" r="4" fill="${gold}"></circle>
+            <path ${common} stroke="${coral}" stroke-width="6" d="M78 112h42m-31-15h19m-20 30h30"></path>
+          `)}
+        `,
+        artCreative: `
+          ${person("#e899b1", `
+            <rect x="76" y="98" width="60" height="48" rx="14" fill="${cream}"></rect>
+            <circle cx="96" cy="118" r="8" fill="${gold}"></circle>
+            <path d="M84 138l18-17 12 10 11-13 15 20Z" fill="${mint}"></path>
+            <path ${common} stroke="${line}" stroke-width="5" d="M184 84c20 8 31 25 25 42-6 18-27 24-42 14m45 20c-19-4-31-17-30-34"></path>
+            <circle cx="220" cy="92" r="10" fill="${coral}"></circle>
+          `)}
+        `,
+        economics: `
+          ${person("#9bd98a", `
+            <rect x="79" y="94" width="54" height="44" rx="12" fill="${cream}"></rect>
+            <path ${common} stroke="${line}" stroke-width="5" d="M92 125l10-12 10 7 10-16"></path>
+            <path ${common} stroke="${gold}" stroke-width="5" d="M188 142V93m0 49 14-13m-14 13-14-13m34 13V105m0 37 14-13m-14 13-14-13"></path>
+            <circle cx="214" cy="86" r="12" fill="${mint}"></circle>
+          `)}
+        `,
+        management: `
+          ${person("#8dbfe0", `
+            <rect x="78" y="86" width="52" height="36" rx="10" fill="${cream}"></rect>
+            <rect x="170" y="86" width="52" height="36" rx="10" fill="${cream}"></rect>
+            <rect x="124" y="132" width="52" height="36" rx="10" fill="${cream}"></rect>
+            <path ${common} stroke="${line}" stroke-width="5" d="M130 104h40m-20 18v10m-46-10h92m-46 10v18"></path>
+            <circle cx="228" cy="72" r="10" fill="${gold}"></circle>
+          `)}
+        `
+      };
+
+      const [soft, accent] = palette[type] || palette.engineering;
+      const label = labelOverride || titleMap[type] || titleMap.engineering;
+      const labelSvg = label.length <= 8
+        ? `<text x="150" y="207" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="15" font-weight="800" fill="${line}" opacity="0.76">${label}</text>`
+        : `<text text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="14" font-weight="800" fill="${line}" opacity="0.76"><tspan x="150" y="201">${label.slice(0, Math.ceil(label.length / 2))}</tspan><tspan x="150" dy="16">${label.slice(Math.ceil(label.length / 2))}</tspan></text>`;
+
+      return `
+        <svg viewBox="0 0 300 240" width="100%" height="100%" aria-hidden="true">
+          <defs>
+            <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+              <feDropShadow dx="0" dy="14" stdDeviation="10" flood-color="#12413e" flood-opacity="0.16"></feDropShadow>
+            </filter>
+          </defs>
+          <rect x="31" y="18" width="238" height="204" rx="34" fill="#fffaf0" filter="url(#cardShadow)"></rect>
+          <path d="M50 73c36-48 105-55 154-30 42 21 62 65 43 104-22 45-81 61-132 47-58-15-98-72-65-121Z" fill="${soft}"></path>
+          <circle cx="83" cy="70" r="13" fill="${accent}"></circle>
+          <circle cx="219" cy="76" r="10" fill="${mint}" opacity="0.72"></circle>
+          <circle cx="226" cy="160" r="26" fill="${coral}" opacity="0.18"></circle>
+          <path d="M72 186c33 14 121 17 157-1" ${common} stroke="${line}" stroke-width="5" opacity="0.16"></path>
+          ${scenes[type] || scenes.engineering}
+          <rect x="70" y="184" width="160" height="40" rx="18" fill="#ffffff" opacity="0.82"></rect>
+          ${labelSvg}
+        </svg>
+      `;
+    }
+
+    nextBtn.addEventListener("click", next);
+    questionList.addEventListener("click", (event) => {
+      const button = event.target.closest(".scale-radio");
+      if (!button) {
+        return;
+      }
+      choose(button.dataset.question, button.dataset.value);
+    });
+    restartBtn.addEventListener("click", () => {
+      Object.keys(answers).forEach((key) => delete answers[key]);
+      questions = pickRandomQuestions(questionBank, QUESTION_COUNT);
+      index = 0;
+      document.querySelector(".app").classList.remove("result-mode");
+      resultCard.classList.remove("active");
+      quizCard.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    savePosterBtn.addEventListener("click", generatePoster);
+    posterCloseBtn.addEventListener("click", () => {
+      posterModal.classList.remove("active");
+    });
+    posterModal.addEventListener("click", (event) => {
+      if (event.target === posterModal) {
+        posterModal.classList.remove("active");
+      }
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
